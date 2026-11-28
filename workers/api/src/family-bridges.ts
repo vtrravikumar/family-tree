@@ -107,6 +107,12 @@ export async function handleFamilyBridgeRoute(request: Request, env: BridgeEnv, 
     const destinationRole = await directRole(env.DB, destinationFamilyId, actorUserId);
     if (!destinationRole)
       return error(403, "destination_membership_required", "You must have direct membership in the destination family to request a connection.");
+    const [sourceFamily, destinationFamily] = await Promise.all([
+      env.DB.prepare("SELECT is_sample FROM families WHERE id=?").bind(initiatingFamilyId).first<{ is_sample: number }>(),
+      env.DB.prepare("SELECT is_sample FROM families WHERE id=?").bind(destinationFamilyId).first<{ is_sample: number }>(),
+    ]);
+    if (sourceFamily?.is_sample || destinationFamily?.is_sample)
+      return error(400, "sample_family_bridge_not_allowed", "The shared Vansvriksh sample family cannot be connected to another family.");
     const ids = [
       [initiatingFamilyId, anchorInitiating], [initiatingFamilyId, connectorInitiating],
       [destinationFamilyId, anchorDestination], [destinationFamilyId, connectorDestination]

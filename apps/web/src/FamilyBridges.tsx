@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-type Family = { id: string; name: string; role: string; accessSource?: "direct" | "bridge" };
+type Family = { id: string; name: string; role: string; is_sample?: number; accessSource?: "direct" | "bridge" };
 type Person = { id: string; display_name: string };
 type Bridge = {
   id: string;
@@ -68,15 +68,18 @@ export default function FamilyBridges({ familyId, role, accessSource = "direct",
     return () => { active = false; };
   }, [destinationFamilyId, request]);
 
-  const directFamilies = families.filter(family => family.id !== familyId && family.accessSource !== "bridge");
+  const currentFamily = families.find(family => family.id === familyId);
+  const directFamilies = families.filter(family => family.id !== familyId && family.accessSource !== "bridge" && !family.is_sample);
   const canManage = role === "owner" && accessSource !== "bridge";
+  const eligibleDirectFamilyCount = families.filter(family => family.accessSource !== "bridge" && !family.is_sample).length;
+  const canConnectFamilies = canManage && !currentFamily?.is_sample && eligibleDirectFamilyCount > 1 && directFamilies.length > 0;
 
   return <section className="family-bridges-panel" aria-label="Connected families">
     <div className="family-bridges-heading">
       <div><p className="eyebrow">FAMILY BRIDGES</p><h3>Connected families</h3><p>Visit another family tree without merging the two family workspaces.</p></div>
-      {canManage && <button type="button" className="button-secondary" onClick={() => setShowRequestForm(value => !value)}>{showRequestForm ? "Close request" : "＋ Connect a family"}</button>}
+      {canConnectFamilies && <button type="button" className="button-secondary" onClick={() => setShowRequestForm(value => !value)}>{showRequestForm ? "Close request" : "＋ Connect a family"}</button>}
     </div>
-    {showRequestForm && canManage && <form className="family-bridge-request" onSubmit={event => {
+    {showRequestForm && canConnectFamilies && <form className="family-bridge-request" onSubmit={event => {
       event.preventDefault();
       run(async () => {
         await request("/v1/families/" + familyId + "/bridges", "POST", {
