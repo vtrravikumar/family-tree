@@ -530,3 +530,147 @@ html{scroll-behavior:smooth;scroll-padding-top:150px}
   line-height:1.6;
   box-shadow:inset 0 1px 0 #ffffff08;
 }
+
+/* Connected family bridges */
+.family-bridges-panel{margin:18px 0 26px;padding:20px 22px;border:1px solid var(--line);border-radius:10px;background:#fffdf8}
+.family-bridges-heading{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.family-bridges-heading h3{margin:5px 0;font:24px Georgia,serif;color:#2c4033}
+.family-bridges-heading p:not(.eyebrow){margin:4px 0;color:var(--muted);font-size:13px}
+.family-bridge-request{display:grid;gap:12px;margin:18px 0;padding:18px;border:1px solid var(--line);border-radius:8px;background:#f8f7f1}
+.family-bridge-request label{display:block;margin-bottom:5px;font-size:12px;font-weight:650;color:#46564a}
+.family-bridge-request select{width:100%;min-height:40px;padding:8px 10px;border:1px solid #d8d8ce;border-radius:6px;background:white;color:#28382e}
+.family-bridge-request .helper-text{margin:0;color:var(--muted);font-size:12px;line-height:1.55}
+.family-bridge-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid var(--line)}
+.family-bridge-row strong{display:block;color:#2c4033;font-size:14px}
+.family-bridge-row small{display:block;margin-top:4px;color:var(--muted);font-size:12px}
+.family-bridge-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.family-bridge-actions button{white-space:nowrap}
+.profile-family-bridge{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0;padding:10px 12px;border-radius:7px;background:#edf3ec}
+.profile-bridge-label{font-size:9px;font-weight:750;letter-spacing:.13em;color:var(--green)}
+.profile-family-bridge button{border:0;background:none;color:var(--green-dark);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.profile-family-bridge small{color:var(--muted);font-size:11px}
+@media(max-width:650px){.family-bridges-panel{padding:16px}.family-bridges-heading,.family-bridge-row{align-items:flex-start;flex-direction:column}.family-bridge-actions{width:100%}}
+
+
+/* Family Bridges — match the Vansvriksh forest-green and antique-gold workspace. */
+.family-bridges-panel{
+  margin:18px 0 26px;
+  padding:20px 22px;
+  border:1px solid #46543d;
+  border-radius:12px;
+  background:linear-gradient(110deg,#202f24 0%,#1d2b21 100%);
+  color:#e8e1ce;
+  box-shadow:inset 0 1px 0 #ffffff08,0 8px 24px #101b1418;
+}
+.family-bridges-heading h3{color:#eee6d2}
+.family-bridges-heading .eyebrow{color:#c2a467}
+.family-bridges-heading p:not(.eyebrow){color:#aeb5a2}
+.family-bridges-heading>.button-secondary{
+  flex:0 0 auto;
+  padding:10px 15px!important;
+  border:1px solid #8e7950!important;
+  border-radius:6px!important;
+  background:#303b2d!important;
+  color:#e5d3a5!important;
+  font-size:12px;
+}
+.family-bridges-heading>.button-secondary:hover:not(:disabled){
+  border-color:#c0a264!important;
+  background:#394632!important;
+}
+.family-bridges-panel .empty-hint{color:#b8c0ad}
+.family-bridge-request{
+  display:grid;
+  gap:12px;
+  margin:18px 0;
+  padding:18px;
+  border:1px solid #46543d;
+  border-radius:8px;
+  background:#26372b;
+  color:#e8e1ce;
+}
+.family-bridge-request .helper-text{color:#b8c0ad}
+.family-bridge-request label{
+  color:#e0d8c2;
+  font-size:12px;
+  font-weight:650;
+}
+.family-bridge-request select{
+  width:100%;
+  min-height:42px;
+  padding:9px 11px;
+  border:1px solid #59664b;
+  border-radius:6px;
+  background:#1d2b21;
+  color:#eee6d2;
+  color-scheme:dark;
+}
+.family-bridge-request select:focus-visible{
+  outline:2px solid #c0a264;
+  outline-offset:2px;
+  border-color:#c0a264;
+}
+.family-bridge-request select:disabled{opacity:.55}
+.family-bridge-request select option{background:#202f24;color:#eee6d2}
+.family-bridge-request>button[type="submit"],
+.family-bridge-actions button{
+  min-height:38px;
+  padding:9px 14px!important;
+  border:1px solid #9b8350!important;
+  border-radius:6px!important;
+  background:#927847!important;
+  color:#fff4d8!important;
+  font-size:12px;
+  font-weight:650;
+}
+.family-bridge-request>button[type="submit"]:hover:not(:disabled),
+.family-bridge-actions button:hover:not(:disabled){
+  background:#a18750!important;
+  border-color:#c0a264!important;
+}
+.family-bridge-request>button[type="submit"]:disabled{opacity:.45}
+.family-bridge-actions button.button-secondary{
+  border:1px solid #68745c!important;
+  background:#29372b!important;
+  color:#e1ddca!important;
+}
+.family-bridge-actions button.button-secondary:hover:not(:disabled){
+  border-color:#a18b59!important;
+  background:#344332!important;
+}
+.family-bridge-row{
+  border-top:1px solid #46543d;
+}
+.family-bridge-row strong{color:#eee6d2}
+.family-bridge-row small{color:#b8c0ad}
+.family-bridge-row.pending{background:transparent}
+.profile-family-bridge{
+  margin:14px 0;
+  padding:12px 14px;
+  border:1px solid #46543d;
+  border-radius:8px;
+  background:linear-gradient(110deg,#26372b,#202f24);
+  color:#e8e1ce;
+}
+.profile-bridge-label{color:#c2a467}
+.profile-family-bridge button{
+  padding:7px 10px!important;
+  border:1px solid #8e7950!important;
+  border-radius:5px!important;
+  background:#303b2d!important;
+  color:#e5d3a5!important;
+  text-decoration:none;
+}
+.profile-family-bridge button:hover{background:#394632!important;border-color:#c0a264!important}
+.profile-family-bridge small{color:#b8c0ad}
+.family-bridges-panel button:focus-visible,
+.profile-family-bridge button:focus-visible{
+  outline:2px solid #e4d3a5;
+  outline-offset:3px;
+}
+@media(max-width:650px){
+  .family-bridges-panel{padding:16px}
+  .family-bridges-heading,.family-bridge-row{align-items:flex-start;flex-direction:column}
+  .family-bridges-heading>.button-secondary{align-self:flex-start}
+  .family-bridge-actions{width:100%}
+}
