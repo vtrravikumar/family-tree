@@ -180,6 +180,12 @@ describe("incoming family bridge request visibility", () => {
 
 
 describe("sample family bridge restrictions", () => {
+  const invokeSample = (db: D1Database, path: string, actor: string, payload: unknown) =>
+    handleFamilyBridgeRoute(new Request("https://api.example.test" + path, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    }), { DB: db }, new URL("https://api.example.test" + path), actor);
   function sampleRouteDb(sampleFamilyId: string) {
     return {
       prepare(sql: string) {
@@ -209,13 +215,13 @@ describe("sample family bridge restrictions", () => {
   };
 
   it("rejects a bridge when the destination is the shared sample family", async () => {
-    const response = await invoke(sampleRouteDb("family-b"), "/v1/families/family-a/bridges", "POST", "owner-a", payload);
+    const response = await invokeSample(sampleRouteDb("family-b"), "/v1/families/family-a/bridges", "owner-a", payload);
     expect(response?.status).toBe(400);
     expect(await response?.json()).toMatchObject({ error: { code: "sample_family_bridge_not_allowed" } });
   });
 
   it("rejects a bridge initiated from the shared sample family", async () => {
-    const response = await invoke(sampleRouteDb("family-a"), "/v1/families/family-a/bridges", "POST", "owner-a", payload);
+    const response = await invokeSample(sampleRouteDb("family-a"), "/v1/families/family-a/bridges", "owner-a", payload);
     expect(response?.status).toBe(400);
     expect(await response?.json()).toMatchObject({ error: { code: "sample_family_bridge_not_allowed" } });
   });
