@@ -83,7 +83,7 @@ export async function handleFamilyBridgeRoute(request: Request, env: BridgeEnv, 
           EXISTS (SELECT 1 FROM family_members direct_member WHERE direct_member.family_id=? AND direct_member.user_id=?)
           OR EXISTS (SELECT 1 FROM family_members source_member WHERE source_member.family_id=CASE WHEN b.family_a_id=? THEN b.family_b_id ELSE b.family_a_id END AND source_member.user_id=?)
         ))
-        OR (b.status='pending' AND (b.initiated_by_user_id=? OR EXISTS (SELECT 1 FROM family_members owner_member WHERE owner_member.family_id=CASE WHEN b.family_a_id=? THEN b.family_b_id ELSE b.family_a_id END AND owner_member.user_id=? AND owner_member.role='owner')))
+        OR (b.status='pending' AND (b.initiated_by_user_id=? OR EXISTS (SELECT 1 FROM family_members owner_member WHERE owner_member.family_id=? AND owner_member.user_id=? AND owner_member.role='owner')))
       )
       ORDER BY b.created_at DESC
     `).bind(familyId, familyId, familyId, actorUserId, familyId, actorUserId, actorUserId, familyId, actorUserId).all();
