@@ -177,3 +177,46 @@ describe("incoming family bridge request visibility", () => {
     expect(body.data).toContainEqual(expect.objectContaining({ id: "bridge-1", status: "pending" }));
   });
 });
+
+
+describe("sample family bridge restrictions", () => {
+  function sampleRouteDb(sampleFamilyId: string) {
+    return {
+      prepare(sql: string) {
+        let values: unknown[] = [];
+        const statement = {
+          bind(...args: unknown[]) { values = args; return statement; },
+          async first() {
+            if (sql.includes("SELECT role FROM family_members")) {
+              const key = String(values[0]) + ":" + String(values[1]);
+              return key === "family-a:owner-a" ? { role: "owner" } : key === "family-b:owner-a" ? { role: "editor" } : null;
+            }
+            if (sql.includes("SELECT is_sample FROM families")) return String(values[0]) === sampleFamilyId ? { is_sample: 1 } : { is_sample: 0 };
+            return null;
+          },
+          async all() { return { results: [] }; },
+        };
+        return statement;
+      },
+    } as unknown as D1Database;
+  }
+  const payload = {
+    destinationFamilyId: "family-b",
+    anchorPersonId: "a-anchor",
+    connectorPersonId: "a-connector",
+    destinationAnchorPersonId: "b-anchor",
+    destinationConnectorPersonId: "b-connector",
+  };
+
+  it("rejects a bridge when the destination is the shared sample family", async () => {
+    const response = await invoke(sampleRouteDb("family-b"), "/v1/families/family-a/bridges", "POST", "owner-a", payload);
+    expect(response?.status).toBe(400);
+    expect(await response?.json()).toMatchObject({ error: { code: "sample_family_bridge_not_allowed" } });
+  });
+
+  it("rejects a bridge initiated from the shared sample family", async () => {
+    const response = await invoke(sampleRouteDb("family-a"), "/v1/families/family-a/bridges", "POST", "owner-a", payload);
+    expect(response?.status).toBe(400);
+    expect(await response?.json()).toMatchObject({ error: { code: "sample_family_bridge_not_allowed" } });
+  });
+});
