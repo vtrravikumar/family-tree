@@ -139,3 +139,41 @@ describe("family bridge lifecycle authorization", () => {
     expect(db.writes.some(sql => sql.includes("UPDATE family_bridges SET status=?"))).toBe(true);
   });
 });
+
+
+describe("incoming family bridge request visibility", () => {
+  it("returns a pending request to an Owner of the destination family", async () => {
+    const pending = { id: "bridge-1", status: "pending", initiating_family_id: "family-a", family_a_id: "family-a", family_b_id: "family-b" };
+    const db = {
+      prepare(sql: string) {
+        let values: unknown[] = [];
+        const statement = {
+          bind(...args: unknown[]) { values = args; return statement; },
+          async first() {
+            if (sql.includes("SELECT role FROM family_members") && values[0] === "family-b" && values[1] === "owner-b") return { role: "owner" };
+            return null;
+          },
+          async all() {
+            if (sql.includes("FROM family_bridges b") && sql.includes("owner_member.family_id=?")) {
+              expect(values[7]).toBe("family-b");
+              expect(values[8]).toBe("owner-b");
+              return { results: [pending] };
+            }
+            return { results: [] };
+          },
+        };
+        return statement;
+      },
+    } as unknown as D1Database;
+    const path = "/v1/families/family-b/bridges";
+    const response = await handleFamilyBridgeRoute(
+      new Request("https://api.example.test" + path),
+      { DB: db },
+      new URL("https://api.example.test" + path),
+      "owner-b",
+    );
+    expect(response?.status).toBe(200);
+    const body = await response?.json() as { data: Array<{ id: string; status: string }> };
+    expect(body.data).toContainEqual(expect.objectContaining({ id: "bridge-1", status: "pending" }));
+  });
+});
