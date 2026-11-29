@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cleanupQueuedPersonPhotoObjects, handlePersonPhoto } from "./person-photos";
 
-function setup(role="owner", lifeStatus="alive", linkedPhoto:string|null=null) {
+function setup(role="owner", lifeStatus="alive", linkedPhoto:string|null=null, canEditRelative=false) {
   const writes:string[]=[];
   const objects=new Map<string,Uint8Array>();
   const db={
@@ -29,7 +29,7 @@ function setup(role="owner", lifeStatus="alive", linkedPhoto:string|null=null) {
   const env={DB:db,PERSON_PHOTOS:bucket};
   const call=(method:string,path="/photo",body?:BodyInit,headers?:HeadersInit)=>handlePersonPhoto(
     new Request("https://api.test/v1/families/family-1/people/person-1"+path,{method,body,headers}),
-    env,"family-1","person-1","user-1",role
+    env,"family-1","person-1","user-1",role,canEditRelative
   );
   return {call,objects,writes};
 }
