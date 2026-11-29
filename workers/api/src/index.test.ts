@@ -47,7 +47,7 @@ function makeEnv(role: string | null = "owner", session = false, batchChanges = 
           }
           if(sql.includes("FROM person_identity_claims")&&sql.includes("status='pending'")&&sql.includes("requester_user_id=?"))return existingPendingClaim;
           if(sql.includes("FROM person_identity_claims"))return {id:"claim-1",person_id:"person-1",requester_user_id:claimRequesterUserId,status:claimStatus};
-          if(sql.includes("FROM person_identity_links")){const link=existingIdentityLink??{user_id:"linked-user",person_id:"person-1",linked_at:"2026-11-27T09:00:00.000Z"};if(sql.includes("JOIN persons target"))return link.user_id===bound[2]?{allowed:1}:null;return link;}
+          if(sql.includes("FROM person_identity_links")){const link=existingIdentityLink??{user_id:"linked-user",person_id:"person-1",linked_at:"2026-11-27T09:00:00.000Z"};if(sql.includes("SELECT 1 AS allowed FROM person_identity_links own JOIN persons target"))return link.user_id===bound[2]?{allowed:1}:null;return link;}
           return null;
         },
         async all() {
