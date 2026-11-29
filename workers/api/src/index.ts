@@ -711,7 +711,8 @@ async function api(request: Request, env: Env, url: URL): Promise<Response> {
     const readRole=request.method==="GET"
       ? (await effectiveFamilyReadAccess(env.DB,photoMatch[1],actorUserId)).role
       : directRole;
-    return handlePersonPhoto(request,env,photoMatch[1],photoMatch[2],actorUserId,readRole);
+    const canEditRelative=(request.method==="POST"||request.method==="DELETE")?await canEditPersonAsClaimedRelative(env.DB,photoMatch[1],photoMatch[2],actorUserId):false;
+    return handlePersonPhoto(request,env,photoMatch[1],photoMatch[2],actorUserId,readRole,canEditRelative);
   }
 
   const peopleMatch=url.pathname.match(/^\/v1\/families\/([^/]+)\/people$/);
