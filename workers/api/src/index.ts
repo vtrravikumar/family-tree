@@ -1005,7 +1005,7 @@ async function api(request: Request, env: Env, url: URL): Promise<Response> {
           birthKind==="range"?end:null,original,textOrNull(input.birthPlace),textOrNull(input.birthCountry),textOrNull(input.biography),t,personId,familyId,
           familyId,actorUserId,familyId,actorUserId,personId,personId,personId),
         env.DB.prepare("INSERT INTO audit_logs(id,family_id,actor_user_id,entity_type,entity_id,action,change_summary,created_at) SELECT ?,?,?, 'person',?,'person.updated',?,? WHERE changes()=1")
-          .bind(id(),familyId,actorUserId,personId,JSON.stringify({fields:["name","gender","birth_date","birth_place","birth_country","biography"]}),t),
+          .bind(id(),familyId,actorUserId,personId,JSON.stringify({fields:["name","gender","birth_date","birth_place","birth_country","biography"],editScope:["owner","admin","editor"].includes(role)?"family_editor":"first_degree_relative"}),t),
       ]);
       if(!results[0]?.meta.changes)return fail(409,"person_update_unavailable","This profile changed or your editing permission is no longer available.");
       return json({data:{id:personId,displayName:display,updatedAt:t}});
