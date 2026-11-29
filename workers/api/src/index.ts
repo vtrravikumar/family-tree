@@ -970,7 +970,8 @@ async function api(request: Request, env: Env, url: URL): Promise<Response> {
   if (personUpdateMatch && request.method === "PUT") {
     const familyId=personUpdateMatch[1], personId=personUpdateMatch[2], role=await roleFor(env.DB,familyId,actorUserId);
     if (!role) return fail(404,"family_not_found","Family not found.");
-    if (role === "viewer") return fail(403,"forbidden","Viewer access cannot edit family members.");
+    const relativeEdit=await canEditPersonAsClaimedRelative(env.DB,familyId,personId,actorUserId);
+    if (!["owner","admin","editor"].includes(role) && !relativeEdit) return fail(403,"forbidden","You can edit only your own profile and your first-degree relatives.");
     const input=await body(request);
     if (!input) return fail(400,"invalid_person","Provide the profile fields to update.");
     const current=await env.DB.prepare("SELECT life_status FROM persons WHERE id=? AND family_id=?").bind(personId,familyId).first<{life_status:string}>();
