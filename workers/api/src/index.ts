@@ -724,8 +724,9 @@ async function api(request: Request, env: Env, url: URL): Promise<Response> {
         p.birth_date_kind,p.birth_exact_date,p.birth_year,p.birth_range_start_year,p.birth_range_end_year,p.birth_original_text,p.birth_place,p.birth_country,
         p.death_date_kind,p.death_exact_date,p.death_year,p.death_range_start_year,p.death_range_end_year,p.death_original_text,p.biography,p.created_at,p.updated_at,
         (SELECT '/v1/families/'||p.family_id||'/people/'||p.id||'/photo/content' FROM media m WHERE m.family_id=p.family_id AND m.person_id=p.id AND m.media_type='person_portrait' LIMIT 1) AS family_photo_url,
-        (SELECT u.avatar_url FROM person_identity_links l JOIN users u ON u.id=l.user_id WHERE l.family_id=p.family_id AND l.person_id=p.id LIMIT 1) AS google_photo_url
-        FROM persons p WHERE p.family_id=? ORDER BY p.family_name,p.given_name`).bind(familyId).all();
+        (SELECT u.avatar_url FROM person_identity_links l JOIN users u ON u.id=l.user_id WHERE l.family_id=p.family_id AND l.person_id=p.id LIMIT 1) AS google_photo_url,
+        CASE WHEN EXISTS (SELECT 1 FROM person_identity_links own WHERE own.family_id=p.family_id AND own.user_id=? AND (own.person_id=p.id OR EXISTS (SELECT 1 FROM relationships r WHERE r.family_id=p.family_id AND r.relationship_type IN ('biological_parent','adoptive_parent','step_parent','spouse','partner','sibling') AND ((r.from_person_id=own.person_id AND r.to_person_id=p.id) OR (r.to_person_id=own.person_id AND r.from_person_id=p.id))))) THEN 1 ELSE 0 END AS can_edit
+        FROM persons p WHERE p.family_id=? ORDER BY p.family_name,p.given_name`).bind(actorUserId,familyId).all();
       return json({data:result.results});
     }
     if (request.method === "POST") {
