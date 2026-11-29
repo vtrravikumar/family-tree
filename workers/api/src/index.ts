@@ -205,6 +205,10 @@ async function roleFor(db: D1Database, familyId: string, userId: string) {
   const row = await db.prepare("SELECT role FROM family_members WHERE family_id=? AND user_id=?").bind(familyId,userId).first<{role:string}>();
   return row?.role ?? null;
 }
+async function canEditPersonAsClaimedRelative(db:D1Database,familyId:string,personId:string,userId:string):Promise<boolean>{
+  const row=await db.prepare("SELECT 1 AS allowed FROM person_identity_links own JOIN persons target ON target.id=? AND target.family_id=own.family_id AND target.life_status='alive' WHERE own.family_id=? AND own.user_id=? AND (own.person_id=target.id OR EXISTS (SELECT 1 FROM relationships r WHERE r.family_id=own.family_id AND r.relationship_type IN ('biological_parent','adoptive_parent','step_parent','spouse','partner','sibling') AND ((r.from_person_id=own.person_id AND r.to_person_id=target.id) OR (r.to_person_id=own.person_id AND r.from_person_id=target.id)))) LIMIT 1").bind(personId,familyId,userId).first();
+  return !!row;
+}
 async function sampleFamilyId(db:D1Database):Promise<string|null>{
   const row=await db.prepare("SELECT id FROM families WHERE is_sample=1 LIMIT 1").first<{id:string}>();
   return row?.id??null;
