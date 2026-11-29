@@ -998,10 +998,11 @@ async function api(request: Request, env: Env, url: URL): Promise<Response> {
         env.DB.prepare(`UPDATE persons SET given_name=?,middle_name=?,family_name=?,display_name=?,gender=?,
           birth_date_kind=?,birth_exact_date=?,birth_year=?,birth_range_start_year=?,birth_range_end_year=?,birth_original_text=?,birth_place=?,birth_country=?,
           biography=?,updated_at=? WHERE id=? AND family_id=? AND life_status='alive'
-          AND EXISTS (SELECT 1 FROM family_members actor WHERE actor.family_id=? AND actor.user_id=? AND actor.role IN ('owner','admin','editor'))`).bind(
+          AND (EXISTS (SELECT 1 FROM family_members actor WHERE actor.family_id=? AND actor.user_id=? AND actor.role IN ('owner','admin','editor')) OR EXISTS (SELECT 1 FROM person_identity_links own WHERE own.family_id=? AND own.user_id=? AND (own.person_id=? OR EXISTS (SELECT 1 FROM relationships r WHERE r.family_id=own.family_id AND r.relationship_type IN ('biological_parent','adoptive_parent','step_parent','spouse','partner','sibling') AND ((r.from_person_id=own.person_id AND r.to_person_id=?) OR (r.to_person_id=own.person_id AND r.from_person_id=?))))))`).bind(
           given,middle,family,display,gender,birthKind,birthKind==="exact"?exact:null,
           (birthKind==="year"||birthKind==="approximate_year")?year:null,birthKind==="range"?start:null,
-          birthKind==="range"?end:null,original,textOrNull(input.birthPlace),textOrNull(input.birthCountry),textOrNull(input.biography),t,personId,familyId,familyId,actorUserId),
+          birthKind==="range"?end:null,original,textOrNull(input.birthPlace),textOrNull(input.birthCountry),textOrNull(input.biography),t,personId,familyId,
+          familyId,actorUserId,familyId,actorUserId,personId,personId,personId),
         env.DB.prepare("INSERT INTO audit_logs(id,family_id,actor_user_id,entity_type,entity_id,action,change_summary,created_at) SELECT ?,?,?, 'person',?,'person.updated',?,? WHERE changes()=1")
           .bind(id(),familyId,actorUserId,personId,JSON.stringify({fields:["name","gender","birth_date","birth_place","birth_country","biography"]}),t),
       ]);
