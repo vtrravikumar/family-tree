@@ -80,6 +80,15 @@ describe("private person portraits",()=>{
     expect(result.status).toBe(503);
   });
 
+  it("allows a linked first-degree relative to upload a portrait without an elevated family role",async()=>{
+    const {call,objects,writes}=setup("viewer","alive",null,true);
+    const form=new FormData();form.set("photo",new File([jpeg],"portrait.jpg",{type:"image/jpeg"}));
+    const result=await call("POST","/photo",form);
+    expect(result.status).toBe(201);
+    expect(objects.size).toBe(1);
+    expect(writes.some(sql=>sql.includes("person_identity_links")&&sql.includes("relationships"))).toBe(true);
+  });
+
   it("blocks viewer mutations",async()=>{
     const {call}=setup("viewer");
     const form=new FormData();form.set("photo",new File([jpeg],"portrait.jpg",{type:"image/jpeg"}));
