@@ -47,7 +47,7 @@ function makeEnv(role: string | null = "owner", session = false, batchChanges = 
           }
           if(sql.includes("FROM person_identity_claims")&&sql.includes("status='pending'")&&sql.includes("requester_user_id=?"))return existingPendingClaim;
           if(sql.includes("FROM person_identity_claims"))return {id:"claim-1",person_id:"person-1",requester_user_id:claimRequesterUserId,status:claimStatus};
-          if(sql.includes("FROM person_identity_links"))return sql.includes("OR person_id")?existingIdentityLink:{user_id:"linked-user",person_id:"person-1",linked_at:"2026-11-27T09:00:00.000Z"};
+          if(sql.includes("FROM person_identity_links")){if(sql.includes("own JOIN persons target"))return existingIdentityLink?.user_id===bound[2]?{allowed:1}:null;return existingIdentityLink??{user_id:"linked-user",person_id:"person-1",linked_at:"2026-11-27T09:00:00.000Z"};}
           return null;
         },
         async all() {
@@ -242,6 +242,12 @@ describe("server-side authorization", () => {
     expect((await request(path,"editor","PUT",payload)).status).toBe(200);
     expect((await request(path,"viewer","PUT",payload)).status).toBe(403);
     expect((await request(path,"owner","PUT",payload,false,1,false,0,"editor",false,"deceased")).status).toBe(409);
+  });
+
+  it("allows a Viewer with an approved linked identity to edit a first-degree relative", async () => {
+    const linked={person_id:"person-2",user_id:"dev-owner",linked_at:"2026-11-27T09:00:00.000Z"};
+    const response=await request("/v1/families/family-1/people/person-1","viewer","PUT",{givenName:"Asha",gender:"unspecified",birthDateKind:"unknown"},false,1,false,0,"editor",false,"alive","member@example.com",new Date(Date.now()+60_000).toISOString(),undefined,"another-user","pending",linked);
+    expect(response.status).toBe(200);
   });
 
   it("restricts person deletion and deceased-status actions to Owner/Admin", async () => {
