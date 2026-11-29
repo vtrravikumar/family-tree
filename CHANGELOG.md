@@ -2,6 +2,53 @@
 
 All notable Vansvriksha releases are documented here. Versions use the format `vMAJOR.MINOR.PATCH` (for example, `v0.2.0`). The major number is currently `0`; the second number is the feature/minor release; the third number is the patch/fix release.
 
+## [0.2.0] - 2026-11-29
+
+### Highlights
+- Shipped Family Bridges: two independent family workspaces can now connect through a verified marriage relationship, with approval and controlled read-only access.
+
+### Added
+- Family bridge records with pending, active, rejected and revoked lifecycle states.
+- Bridge request, destination-Owner approval/rejection and revocation API routes, with audit events recorded in both family contexts.
+- A clickable connected-family bubble labelled with the destination family name, displayed directly on the matching spouse/partner relationship in both editable and read-only family trees.
+- Family navigation and read-only access for members of an actively connected family.
+
+### Improved
+- Active bridges grant inherited Viewer access only; no inherited membership rows are created and access is non-transitive.
+- Direct membership takes precedence. Writes, invitations, member management, identity operations and other privileged actions remain restricted to direct family members.
+- Connection creation is limited to eligible non-sample families; the shared Vansvriksh sample cannot be connected.
+- The destination family's Owner can see and approve incoming connection requests. Approval is required once per bridge, not per member or visit.
+
+### Fixed
+- Corrected incoming bridge visibility for the destination Owner.
+- Aligned the connected-family bubble with the actual marriage relationship rather than showing a detached profile link.
+
+### Security
+- Added effective-read authorization and regression coverage for bridge lifecycle and access boundaries.
+- Prevented hard deletion of people referenced by retained family bridges to preserve connection history.
+
+### Breaking changes
+- None.
+
+### Migration / upgrade notes
+- Applied production D1 migration `0014_family_bridges.sql` and deployed the production API Worker through the guarded production workflow.
+- No manual backfill is required. Connections are environment-specific records; development bridge data does not appear in production automatically.
+- Create and approve the connection separately in each environment where it is needed.
+
+### Known limitations
+- Inherited access is Viewer-only and non-transitive. It does not grant write access or transfer family ownership.
+- The relationship bubble appears only when the active bridge's configured anchor and connector people match the corresponding spouse/partner relationship in that family's tree.
+
+### Included commits
+- `8a9eaf8` — Implement Raman–Komal Family Bridges pilot.
+- `c6c59a6` — Align Family Bridges with Vansvriksh dark theme.
+- `0504468` — Fix incoming Family Bridge approval visibility.
+- `e13e8d6` — Restrict Family Bridges to eligible non-sample families.
+- `28913c8` — Place connected family bubbles on marriage relationships.
+- `da23a62` — Promote Family Bridges to production.
+
+---
+
 ## [Unreleased]
 
 Changes prepared since the most recent formal release. They are not yet assigned a release number and may include work awaiting review.
@@ -35,9 +82,6 @@ Changes prepared since the most recent formal release. They are not yet assigned
 - Corrected parsing of development Bearer authorization headers.
 - Added acceptance and revocation actor identifiers to invitation records.
 - Removed implicit hard-coded Super Admin bootstrap; the authorized identity must be configured explicitly per environment.
-
-### Release history
-No formal releases have been published yet.
 
 ---
 
