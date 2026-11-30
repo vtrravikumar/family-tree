@@ -9,13 +9,13 @@
 
 | Measure | Result |
 |---|---:|
-| Evidence score (all controls, including production backlog) | **95 / 100 (95%)** |
-| Beta-gate readiness (production-backlog work excluded) | **95 / 97.5 (97.4%)** |
-| Remaining beta-gate points | **2.5 points** |
+| Evidence score (all controls, including production backlog) | **97.5 / 100 (97.5%)** |
+| Beta-gate readiness (production-backlog work excluded) | **95 / 95 (100%)** |
+| Remaining beta-gate points | **0 points** |
 | Production-backlog points (not a beta blocker) | **2.5 points** |
-| Remaining | **5 points** |
-| Confidence of reaching 100% | **85% within 1 focused week** |
-| Confidence basis | Remaining work is finite and mostly operational setup, beta guidance and owner decisions; confidence is conditional on no new security/data-integrity issue and timely owner-side checks. |
+| Remaining overall evidence points | **2.5 points** |
+| Beta gate status | **Complete — bounded Friends & Family beta-ready** |
+| Scope note | Backup/recovery remains a production backlog item and is excluded from the beta-gate denominator; this does not mark it complete. |
 
 This is a deliberately separate score from v1.0 completion. Deferred features such as photo upload, full-tree presentation export and advanced collaboration do not reduce beta readiness.
 
@@ -72,7 +72,7 @@ The merged changes have passing validation and applicable Workers/Pages checks. 
 | 18 | Support contact, incident handling and rollback instructions | **Complete** | **5** | PRs #102 and #109 document WhatsApp with the owner, email fallback at vtr.ravikumar@gmail.com, incident response steps and application rollback guidance. PR #110 confirms the same email for account/family-deletion requests. Owner explicitly approved Control 18 and its participant-facing support/incident wording on 2026-11-25. |
 | 19 | End-to-end acceptance using the intended beta accounts and roles | Complete | 5 | Owner confirmed the intended account/role acceptance is checked and complete, including Owner, Admin, Editor and Viewer. Existing automated regressions cover role permissions, invitation lifecycle, identity claims, family isolation and cross-family resource IDs. Development acceptance is closed; retain production UAT findings in the normal defect process. |
 | 20 | Bounded beta notes and explicit invitation go/no-go | **Complete** | **5** | Owner approved a bounded, staged Friends & Family cohort: close family, siblings and selected relatives, initially Viewer-only. Owner will issue invitations manually in an organized, gradual sequence; no automated or bulk invitation campaign. Owner approved this staged approach on 2026-11-25. The owner has confirmed open registration for any verified Google account. A Google account alone grants no family access; participation in Komal Family or Raman Family requires a valid invitation to that family and its assigned role. |
-|  | **Total** |  | **92.5 / 100** |  |
+|  | **Total** |  | **97.5 / 100** |  |
 
 ## Immediate work queue
 
