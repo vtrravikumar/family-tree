@@ -25,14 +25,14 @@ export interface PersonPhotoEnv {
   PERSON_PHOTOS?: R2Bucket;
 }
 export async function handlePersonPhoto(
-  request: Request, env: PersonPhotoEnv, familyId: string, personId: string, actorUserId: string, role: string | null
+  request: Request, env: PersonPhotoEnv, familyId: string, personId: string, actorUserId: string, role: string | null, canEditRelative=false
 ): Promise<Response> {
   if(!role)return error(404,"family_not_found","Family not found.");
   const person=await env.DB.prepare("SELECT id,life_status FROM persons WHERE id=? AND family_id=?")
     .bind(personId,familyId).first<{id:string;life_status:string}>();
   if(!person)return error(404,"person_not_found","That person does not belong to this family.");
 
-  const canMutate=role==="owner"||role==="admin"||role==="editor";
+  const canMutate=role==="owner"||role==="admin"||role==="editor"||canEditRelative;
   if(request.method==="GET" && /\/photo\/content$/.test(new URL(request.url).pathname)){
     if(!env.PERSON_PHOTOS)return error(503,"photo_storage_unavailable","Person photo storage is not configured.");
     const media=await env.DB.prepare("SELECT id,object_key,content_type,byte_size FROM media WHERE family_id=? AND person_id=? AND media_type='person_portrait' LIMIT 1")
@@ -64,7 +64,7 @@ export async function handlePersonPhoto(
   }
 
   if(request.method==="POST"){
-    if(!canMutate)return error(403,"forbidden","Only Owner, Admin or Editor can manage family portraits.");
+    if(!canMutate)return error(403,"forbidden","Only an Owner, Admin, Editor or a linked first-degree relative can manage this portrait.");
     if(person.life_status==="deceased")return error(409,"deceased_portrait_immutable","A deceased person's portrait cannot be changed.");
     if(!env.PERSON_PHOTOS)return error(503,"photo_storage_unavailable","Development person photo storage is not configured.");
     const contentLength=Number(request.headers.get("content-length")??0);
@@ -86,8 +86,8 @@ export async function handlePersonPhoto(
       await env.PERSON_PHOTOS.put(objectKey,bytes,{httpMetadata:{contentType,cacheControl:"private, no-store"},customMetadata:{mediaId}});
       if(old){
         const updated=await env.DB.batch([
-          env.DB.prepare("UPDATE media SET object_key=?,content_type=?,byte_size=?,metadata_json=?,uploaded_by_user_id=?,created_at=? WHERE id=? AND family_id=? AND person_id=? AND EXISTS (SELECT 1 FROM persons p WHERE p.id=? AND p.family_id=? AND p.life_status='alive') AND EXISTS (SELECT 1 FROM family_members fm WHERE fm.family_id=? AND fm.user_id=? AND fm.role IN ('owner','admin','editor'))")
-            .bind(objectKey,contentType,bytes.byteLength,JSON.stringify({extension:rule.extension}),actorUserId,createdAt,old.id,familyId,personId,personId,familyId,familyId,actorUserId),
+          env.DB.prepare("UPDATE media SET object_key=?,content_type=?,byte_size=?,metadata_json=?,uploaded_by_user_id=?,created_at=? WHERE id=? AND family_id=? AND person_id=? AND EXISTS (SELECT 1 FROM persons p WHERE p.id=? AND p.family_id=? AND p.life_status='alive') AND (EXISTS (SELECT 1 FROM family_members fm WHERE fm.family_id=? AND fm.user_id=? AND fm.role IN ('owner','admin','editor')) OR EXISTS (SELECT 1 FROM person_identity_links own WHERE own.family_id=? AND own.user_id=? AND (own.person_id=? OR EXISTS (SELECT 1 FROM relationships r WHERE r.family_id=own.family_id AND r.relationship_type IN ('biological_parent','adoptive_parent','step_parent','spouse','partner','sibling') AND ((r.from_person_id=own.person_id AND r.to_person_id=?) OR (r.to_person_id=own.person_id AND r.from_person_id=?))))))")
+            .bind(objectKey,contentType,bytes.byteLength,JSON.stringify({extension:rule.extension}),actorUserId,createdAt,old.id,familyId,personId,personId,familyId,familyId,actorUserId,familyId,actorUserId,personId,personId,personId),
           env.DB.prepare("INSERT OR IGNORE INTO person_photo_cleanup(object_key,created_at) SELECT ?,? WHERE changes()=1")
             .bind(old.object_key,createdAt)
         ]);
@@ -95,8 +95,8 @@ export async function handlePersonPhoto(
         dbCommitted=true;
         await tryDeleteQueuedObject(env.DB,env.PERSON_PHOTOS,old.object_key);
       }else{
-        const inserted=await env.DB.prepare("INSERT INTO media(id,family_id,person_id,object_key,media_type,content_type,byte_size,metadata_json,uploaded_by_user_id,created_at) SELECT ?,?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM persons p WHERE p.id=? AND p.family_id=? AND p.life_status='alive') AND EXISTS (SELECT 1 FROM family_members fm WHERE fm.family_id=? AND fm.user_id=? AND fm.role IN ('owner','admin','editor'))")
-          .bind(mediaId,familyId,personId,objectKey,"person_portrait",contentType,bytes.byteLength,JSON.stringify({extension:rule.extension}),actorUserId,createdAt,personId,familyId,familyId,actorUserId).run();
+        const inserted=await env.DB.prepare("INSERT INTO media(id,family_id,person_id,object_key,media_type,content_type,byte_size,metadata_json,uploaded_by_user_id,created_at) SELECT ?,?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM persons p WHERE p.id=? AND p.family_id=? AND p.life_status='alive') AND (EXISTS (SELECT 1 FROM family_members fm WHERE fm.family_id=? AND fm.user_id=? AND fm.role IN ('owner','admin','editor')) OR EXISTS (SELECT 1 FROM person_identity_links own WHERE own.family_id=? AND own.user_id=? AND (own.person_id=? OR EXISTS (SELECT 1 FROM relationships r WHERE r.family_id=own.family_id AND r.relationship_type IN ('biological_parent','adoptive_parent','step_parent','spouse','partner','sibling') AND ((r.from_person_id=own.person_id AND r.to_person_id=?) OR (r.to_person_id=own.person_id AND r.from_person_id=?))))))")
+          .bind(mediaId,familyId,personId,objectKey,"person_portrait",contentType,bytes.byteLength,JSON.stringify({extension:rule.extension}),actorUserId,createdAt,personId,familyId,familyId,actorUserId,familyId,actorUserId,personId,personId,personId).run();
         if((inserted.meta?.changes??0)!==1)throw new Error("photo_insert_not_authorized");
         dbCommitted=true;
       }
@@ -117,8 +117,8 @@ export async function handlePersonPhoto(
       .bind(familyId,personId).first<{id:string;object_key:string}>();
     if(!media)return error(404,"photo_not_found","This person has no family portrait.");
     const deleted=await env.DB.batch([
-      env.DB.prepare("DELETE FROM media WHERE id=? AND family_id=? AND person_id=? AND EXISTS (SELECT 1 FROM persons p WHERE p.id=? AND p.family_id=? AND p.life_status='alive') AND EXISTS (SELECT 1 FROM family_members fm WHERE fm.family_id=? AND fm.user_id=? AND fm.role IN ('owner','admin','editor'))")
-        .bind(media.id,familyId,personId,personId,familyId,familyId,actorUserId),
+      env.DB.prepare("DELETE FROM media WHERE id=? AND family_id=? AND person_id=? AND EXISTS (SELECT 1 FROM persons p WHERE p.id=? AND p.family_id=? AND p.life_status='alive') AND (EXISTS (SELECT 1 FROM family_members fm WHERE fm.family_id=? AND fm.user_id=? AND fm.role IN ('owner','admin','editor')) OR EXISTS (SELECT 1 FROM person_identity_links own WHERE own.family_id=? AND own.user_id=? AND (own.person_id=? OR EXISTS (SELECT 1 FROM relationships r WHERE r.family_id=own.family_id AND r.relationship_type IN ('biological_parent','adoptive_parent','step_parent','spouse','partner','sibling') AND ((r.from_person_id=own.person_id AND r.to_person_id=?) OR (r.to_person_id=own.person_id AND r.from_person_id=?))))))")
+        .bind(media.id,familyId,personId,personId,familyId,familyId,actorUserId,familyId,actorUserId,personId,personId,personId),
       env.DB.prepare("INSERT OR IGNORE INTO person_photo_cleanup(object_key,created_at) SELECT ?,? WHERE changes()=1")
         .bind(media.object_key,new Date().toISOString())
     ]);

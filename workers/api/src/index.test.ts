@@ -47,10 +47,13 @@ function makeEnv(role: string | null = "owner", session = false, batchChanges = 
           }
           if(sql.includes("FROM person_identity_claims")&&sql.includes("status='pending'")&&sql.includes("requester_user_id=?"))return existingPendingClaim;
           if(sql.includes("FROM person_identity_claims"))return {id:"claim-1",person_id:"person-1",requester_user_id:claimRequesterUserId,status:claimStatus};
-          if(sql.includes("FROM person_identity_links"))return sql.includes("OR person_id")?existingIdentityLink:{user_id:"linked-user",person_id:"person-1",linked_at:"2026-11-27T09:00:00.000Z"};
+          if(sql.includes("SELECT 1 AS allowed FROM person_identity_links own JOIN persons target")){const link=existingIdentityLink??{user_id:"linked-user",person_id:"person-1",linked_at:"2026-11-27T09:00:00.000Z"};return link.user_id===bound[2]?{allowed:1}:null;}
+          if(sql.includes("SELECT person_id,user_id,linked_at FROM person_identity_links"))return existingIdentityLink;
+          if(sql.includes("FROM person_identity_links"))return existingIdentityLink??{user_id:"linked-user",person_id:"person-1",linked_at:"2026-11-27T09:00:00.000Z"};
           return null;
         },
         async all() {
+          observedWrites?.push({sql,bound:[...bound]});
           if(sql.includes("FROM persons WHERE family_id=? AND id IN (?,?)")){
             const familyId=bound[0],requested=[bound[1],bound[2]];
             return {results:familyId==="family-1"?requested.filter(personId=>personId==="person-1"||personId==="person-2").map(id=>({id})):[]};
@@ -244,6 +247,35 @@ describe("server-side authorization", () => {
     expect((await request(path,"owner","PUT",payload,false,1,false,0,"editor",false,"deceased")).status).toBe(409);
   });
 
+  it("allows a Viewer with an approved linked identity to edit a first-degree relative", async () => {
+    const linked={person_id:"person-2",user_id:"dev-owner",linked_at:"2026-11-27T09:00:00.000Z"};
+    const response=await request("/v1/families/family-1/people/person-1","viewer","PUT",{givenName:"Asha",gender:"unspecified",birthDateKind:"unknown"},false,1,false,0,"editor",false,"alive","member@example.com",new Date(Date.now()+60_000).toISOString(),undefined,"another-user","pending",linked);
+    expect(response.status).toBe(200);
+  });
+
+  it("creates a private notification for a different account linked to an edited profile", async () => {
+    const writes:Array<{sql:string;bound:unknown[]}>=[];
+    const response=await request("/v1/families/family-1/people/person-1","editor","PUT",{givenName:"Asha",gender:"unspecified",birthDateKind:"unknown"},false,1,false,0,"editor",false,"alive","member@example.com",new Date(Date.now()+60_000).toISOString(),writes);
+    expect(response.status).toBe(200);
+    const notification=writes.find(write=>write.sql.includes("INSERT INTO profile_change_notifications"));
+    expect(notification?.sql).toContain("l.user_id<>?");
+    expect(notification?.sql).toContain("EXISTS (SELECT 1 FROM audit_logs");
+    expect(notification?.bound).toContain("dev-owner");
+  });
+
+  it("scopes notification reads and acknowledgements to the signed-in recipient", async () => {
+    const writes:Array<{sql:string;bound:unknown[]}>=[];
+    const list=await request("/v1/notifications","viewer","GET",undefined,false,1,false,0,"editor",false,"alive","member@example.com",new Date(Date.now()+60_000).toISOString(),writes);
+    expect(list.status).toBe(200);
+    const query=writes.find(write=>write.sql.includes("FROM profile_change_notifications"));
+    expect(query?.sql).toContain("WHERE n.recipient_user_id=?");
+    expect(query?.bound).toContain("dev-owner");
+    const read=await request("/v1/notifications/notice-1/read","viewer","POST",{},false,1,false,0,"editor",false,"alive","member@example.com",new Date(Date.now()+60_000).toISOString(),writes);
+    expect(read.status).toBe(200);
+    const update=writes.find(write=>write.sql.includes("UPDATE profile_change_notifications"));
+    expect(update?.sql).toContain("recipient_user_id=?");
+    expect(update?.bound).toContain("dev-owner");
+  });
   it("restricts person deletion and deceased-status actions to Owner/Admin", async () => {
     const person="/v1/families/family-1/people/person-1";
     expect((await request(person,"owner","DELETE",{confirmed:true})).status).toBe(200);

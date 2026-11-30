@@ -205,6 +205,10 @@ async function roleFor(db: D1Database, familyId: string, userId: string) {
   const row = await db.prepare("SELECT role FROM family_members WHERE family_id=? AND user_id=?").bind(familyId,userId).first<{role:string}>();
   return row?.role ?? null;
 }
+async function canEditPersonAsClaimedRelative(db:D1Database,familyId:string,personId:string,userId:string):Promise<boolean>{
+  const row=await db.prepare("SELECT 1 AS allowed FROM person_identity_links own JOIN persons target ON target.id=? AND target.family_id=own.family_id AND target.life_status='alive' WHERE own.family_id=? AND own.user_id=? AND (own.person_id=target.id OR EXISTS (SELECT 1 FROM relationships r WHERE r.family_id=own.family_id AND r.relationship_type IN ('biological_parent','adoptive_parent','step_parent','spouse','partner','sibling') AND ((r.from_person_id=own.person_id AND r.to_person_id=target.id) OR (r.to_person_id=own.person_id AND r.from_person_id=target.id)))) LIMIT 1").bind(personId,familyId,userId).first();
+  return !!row;
+}
 async function sampleFamilyId(db:D1Database):Promise<string|null>{
   const row=await db.prepare("SELECT id FROM families WHERE is_sample=1 LIMIT 1").first<{id:string}>();
   return row?.id??null;
@@ -701,13 +705,25 @@ async function api(request: Request, env: Env, url: URL): Promise<Response> {
     return json({data:{personId,unlinked:true}});
   }
 
+  if(url.pathname==="/v1/notifications"&&request.method==="GET"){
+    const result=await env.DB.prepare("SELECT n.id,n.family_id,n.person_id,n.event_type,n.created_at,n.read_at,f.name AS family_name,p.display_name AS person_name,COALESCE(actor.display_name,'A family member') AS actor_name FROM profile_change_notifications n JOIN families f ON f.id=n.family_id JOIN persons p ON p.id=n.person_id AND p.family_id=n.family_id LEFT JOIN users actor ON actor.id=n.actor_user_id WHERE n.recipient_user_id=? ORDER BY n.created_at DESC LIMIT 50").bind(actorUserId).all();
+    return json({data:result.results??[]});
+  }
+  const notificationRead=url.pathname.match(/^\/v1\/notifications\/([^/]+)\/read$/);
+  if(notificationRead&&request.method==="POST"){
+    const result=await env.DB.prepare("UPDATE profile_change_notifications SET read_at=COALESCE(read_at,?) WHERE id=? AND recipient_user_id=?").bind(now(),notificationRead[1],actorUserId).run();
+    if(!result.meta.changes)return fail(404,"notification_not_found","This notification is unavailable.");
+    return json({data:{id:notificationRead[1],read:true}});
+  }
+
   const photoMatch=url.pathname.match(/^\/v1\/families\/([^/]+)\/people\/([^/]+)\/photo(\/content)?$/);
   if(photoMatch){
     const directRole=await roleFor(env.DB,photoMatch[1],actorUserId);
     const readRole=request.method==="GET"
       ? (await effectiveFamilyReadAccess(env.DB,photoMatch[1],actorUserId)).role
       : directRole;
-    return handlePersonPhoto(request,env,photoMatch[1],photoMatch[2],actorUserId,readRole);
+    const canEditRelative=(request.method==="POST"||request.method==="DELETE")?await canEditPersonAsClaimedRelative(env.DB,photoMatch[1],photoMatch[2],actorUserId):false;
+    return handlePersonPhoto(request,env,photoMatch[1],photoMatch[2],actorUserId,readRole,canEditRelative);
   }
 
   const peopleMatch=url.pathname.match(/^\/v1\/families\/([^/]+)\/people$/);
@@ -720,8 +736,9 @@ async function api(request: Request, env: Env, url: URL): Promise<Response> {
         p.birth_date_kind,p.birth_exact_date,p.birth_year,p.birth_range_start_year,p.birth_range_end_year,p.birth_original_text,p.birth_place,p.birth_country,
         p.death_date_kind,p.death_exact_date,p.death_year,p.death_range_start_year,p.death_range_end_year,p.death_original_text,p.biography,p.created_at,p.updated_at,
         (SELECT '/v1/families/'||p.family_id||'/people/'||p.id||'/photo/content' FROM media m WHERE m.family_id=p.family_id AND m.person_id=p.id AND m.media_type='person_portrait' LIMIT 1) AS family_photo_url,
-        (SELECT u.avatar_url FROM person_identity_links l JOIN users u ON u.id=l.user_id WHERE l.family_id=p.family_id AND l.person_id=p.id LIMIT 1) AS google_photo_url
-        FROM persons p WHERE p.family_id=? ORDER BY p.family_name,p.given_name`).bind(familyId).all();
+        (SELECT u.avatar_url FROM person_identity_links l JOIN users u ON u.id=l.user_id WHERE l.family_id=p.family_id AND l.person_id=p.id LIMIT 1) AS google_photo_url,
+        CASE WHEN EXISTS (SELECT 1 FROM person_identity_links own WHERE own.family_id=p.family_id AND own.user_id=? AND (own.person_id=p.id OR EXISTS (SELECT 1 FROM relationships r WHERE r.family_id=p.family_id AND r.relationship_type IN ('biological_parent','adoptive_parent','step_parent','spouse','partner','sibling') AND ((r.from_person_id=own.person_id AND r.to_person_id=p.id) OR (r.to_person_id=own.person_id AND r.from_person_id=p.id))))) THEN 1 ELSE 0 END AS can_edit
+        FROM persons p WHERE p.family_id=? ORDER BY p.family_name,p.given_name`).bind(actorUserId,familyId).all();
       return json({data:result.results});
     }
     if (request.method === "POST") {
@@ -966,7 +983,8 @@ async function api(request: Request, env: Env, url: URL): Promise<Response> {
   if (personUpdateMatch && request.method === "PUT") {
     const familyId=personUpdateMatch[1], personId=personUpdateMatch[2], role=await roleFor(env.DB,familyId,actorUserId);
     if (!role) return fail(404,"family_not_found","Family not found.");
-    if (role === "viewer") return fail(403,"forbidden","Viewer access cannot edit family members.");
+    const relativeEdit=await canEditPersonAsClaimedRelative(env.DB,familyId,personId,actorUserId);
+    if (!["owner","admin","editor"].includes(role) && !relativeEdit) return fail(403,"forbidden","You can edit only your own profile and your first-degree relatives.");
     const input=await body(request);
     if (!input) return fail(400,"invalid_person","Provide the profile fields to update.");
     const current=await env.DB.prepare("SELECT life_status FROM persons WHERE id=? AND family_id=?").bind(personId,familyId).first<{life_status:string}>();
@@ -988,16 +1006,20 @@ async function api(request: Request, env: Env, url: URL): Promise<Response> {
       return fail(400,"invalid_birth_date","Provide a valid value matching the selected birth-date precision.");
     const t=now(), display=[given,middle,family].filter(Boolean).join(" ");
     try {
+      const auditId=id(),notificationId=id();
       const results=await env.DB.batch([
         env.DB.prepare(`UPDATE persons SET given_name=?,middle_name=?,family_name=?,display_name=?,gender=?,
           birth_date_kind=?,birth_exact_date=?,birth_year=?,birth_range_start_year=?,birth_range_end_year=?,birth_original_text=?,birth_place=?,birth_country=?,
           biography=?,updated_at=? WHERE id=? AND family_id=? AND life_status='alive'
-          AND EXISTS (SELECT 1 FROM family_members actor WHERE actor.family_id=? AND actor.user_id=? AND actor.role IN ('owner','admin','editor'))`).bind(
+          AND (EXISTS (SELECT 1 FROM family_members actor WHERE actor.family_id=? AND actor.user_id=? AND actor.role IN ('owner','admin','editor')) OR EXISTS (SELECT 1 FROM person_identity_links own WHERE own.family_id=? AND own.user_id=? AND (own.person_id=? OR EXISTS (SELECT 1 FROM relationships r WHERE r.family_id=own.family_id AND r.relationship_type IN ('biological_parent','adoptive_parent','step_parent','spouse','partner','sibling') AND ((r.from_person_id=own.person_id AND r.to_person_id=?) OR (r.to_person_id=own.person_id AND r.from_person_id=?))))))`).bind(
           given,middle,family,display,gender,birthKind,birthKind==="exact"?exact:null,
           (birthKind==="year"||birthKind==="approximate_year")?year:null,birthKind==="range"?start:null,
-          birthKind==="range"?end:null,original,textOrNull(input.birthPlace),textOrNull(input.birthCountry),textOrNull(input.biography),t,personId,familyId,familyId,actorUserId),
+          birthKind==="range"?end:null,original,textOrNull(input.birthPlace),textOrNull(input.birthCountry),textOrNull(input.biography),t,personId,familyId,
+          familyId,actorUserId,familyId,actorUserId,personId,personId,personId),
         env.DB.prepare("INSERT INTO audit_logs(id,family_id,actor_user_id,entity_type,entity_id,action,change_summary,created_at) SELECT ?,?,?, 'person',?,'person.updated',?,? WHERE changes()=1")
-          .bind(id(),familyId,actorUserId,personId,JSON.stringify({fields:["name","gender","birth_date","birth_place","birth_country","biography"]}),t),
+          .bind(auditId,familyId,actorUserId,personId,JSON.stringify({fields:["name","gender","birth_date","birth_place","birth_country","biography"],editScope:["owner","admin","editor"].includes(role)?"family_editor":"first_degree_relative"}),t),
+        env.DB.prepare("INSERT INTO profile_change_notifications(id,family_id,person_id,recipient_user_id,actor_user_id,event_type,created_at) SELECT ?,?,?,l.user_id,?,'profile_updated',? FROM person_identity_links l WHERE l.family_id=? AND l.person_id=? AND l.user_id<>? AND EXISTS (SELECT 1 FROM audit_logs WHERE id=?)")
+          .bind(notificationId,familyId,personId,actorUserId,t,familyId,personId,actorUserId,auditId),
       ]);
       if(!results[0]?.meta.changes)return fail(409,"person_update_unavailable","This profile changed or your editing permission is no longer available.");
       return json({data:{id:personId,displayName:display,updatedAt:t}});
