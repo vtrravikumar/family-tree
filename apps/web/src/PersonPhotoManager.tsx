@@ -3,7 +3,7 @@ import { useEffect,useRef,useState } from "react";
 const API=import.meta.env.VITE_API_URL||"https://api-dev.vansvriksh.vtrrk.in";
 const OUTPUT_SIZE=960;
 const MAX_UPLOAD_BYTES=5*1024*1024;
-type Props={familyId:string;personId:string;displayName:string;role:string;lifeStatus:string;familyPhotoUrl?:string|null;googlePhotoUrl?:string|null;onChanged:()=>void};
+type Props={familyId:string;personId:string;displayName:string;role:string;canEditRelative?:boolean;lifeStatus:string;familyPhotoUrl?:string|null;googlePhotoUrl?:string|null;onChanged:()=>void};
 
 function drawCrop(canvas:HTMLCanvasElement,bitmap:ImageBitmap,zoom:number,pan:{x:number;y:number}){
   const context=canvas.getContext("2d");
@@ -17,13 +17,13 @@ function drawCrop(canvas:HTMLCanvasElement,bitmap:ImageBitmap,zoom:number,pan:{x
 }
 
 export default function PersonPhotoManager(props:Props){
-  const {familyId,personId,displayName,role,lifeStatus,familyPhotoUrl,googlePhotoUrl,onChanged}=props;
+  const {familyId,personId,displayName,role,canEditRelative=false,lifeStatus,familyPhotoUrl,googlePhotoUrl,onChanged}=props;
   const [file,setFile]=useState<File|null>(null),[bitmap,setBitmap]=useState<ImageBitmap|null>(null);
   const [zoom,setZoom]=useState(1),[pan,setPan]=useState({x:0,y:0});
   const [busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
   const canvasRef=useRef<HTMLCanvasElement|null>(null);
   const dragRef=useRef<{pointerId:number;x:number;y:number;panX:number;panY:number}|null>(null);
-  const canManage=["owner","admin","editor"].includes(role)&&lifeStatus!=="deceased";
+  const canManage=(["owner","admin","editor"].includes(role)||canEditRelative)&&lifeStatus!=="deceased";
   const current=familyPhotoUrl?(API+familyPhotoUrl):(googlePhotoUrl||"");
 
   useEffect(()=>{

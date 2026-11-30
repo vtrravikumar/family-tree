@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cleanupQueuedPersonPhotoObjects, handlePersonPhoto } from "./person-photos";
 
-function setup(role="owner", lifeStatus="alive", linkedPhoto:string|null=null) {
+function setup(role="owner", lifeStatus="alive", linkedPhoto:string|null=null, canEditRelative=false) {
   const writes:string[]=[];
   const objects=new Map<string,Uint8Array>();
   const db={
@@ -29,7 +29,7 @@ function setup(role="owner", lifeStatus="alive", linkedPhoto:string|null=null) {
   const env={DB:db,PERSON_PHOTOS:bucket};
   const call=(method:string,path="/photo",body?:BodyInit,headers?:HeadersInit)=>handlePersonPhoto(
     new Request("https://api.test/v1/families/family-1/people/person-1"+path,{method,body,headers}),
-    env,"family-1","person-1","user-1",role
+    env,"family-1","person-1","user-1",role,canEditRelative
   );
   return {call,objects,writes};
 }
@@ -78,6 +78,15 @@ describe("private person portraits",()=>{
     const form=new FormData();form.set("photo",new File([jpeg],"portrait.jpg",{type:"image/jpeg"}));
     const result=await handlePersonPhoto(new Request("https://api.test/v1/families/family-1/people/person-1/photo",{method:"POST",body:form}),{DB:db},"family-1","person-1","user-1","owner");
     expect(result.status).toBe(503);
+  });
+
+  it("allows a linked first-degree relative to upload a portrait without an elevated family role",async()=>{
+    const {call,objects,writes}=setup("viewer","alive",null,true);
+    const form=new FormData();form.set("photo",new File([jpeg],"portrait.jpg",{type:"image/jpeg"}));
+    const result=await call("POST","/photo",form);
+    expect(result.status).toBe(201);
+    expect(objects.size).toBe(1);
+    expect(writes.some(sql=>sql.includes("person_identity_links")&&sql.includes("relationships"))).toBe(true);
   });
 
   it("blocks viewer mutations",async()=>{
