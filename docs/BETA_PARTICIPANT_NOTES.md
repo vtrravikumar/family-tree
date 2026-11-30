@@ -1,6 +1,6 @@
 # Vansvriksh Friends & Family Beta — Participant Notes
 
-**Status: Owner-approved staged beta plan and participant privacy/lifecycle wording. Participant distribution is held until Control 17 is closed.**  
+**Status: Owner-approved staged beta plan and participant privacy/lifecycle wording. Control 17's first production scheduled cleanup execution is now verified.**  
 **Audience:** Close family, siblings and selected relatives, invited gradually by the owner. Initial role: Viewer for every participant.
 
 ## What this beta is for
@@ -19,7 +19,7 @@ For future role assignments, the application supports role-dependent capabilitie
 - Invite family members and manage membership where their role permits.
 - Export or import supported family workbook data where their role permits.
 
-A Google sign-in alone does not grant access to a family. Access is controlled by membership in that family and the role assigned there.
+Anyone with a verified Google account may register for Vansvriksh. A Google sign-in alone does not grant access to any family. Access to Komal Family, Raman Family or another family requires a valid invitation to that specific family, followed by acceptance using the invited Google email. The role assigned in that family controls the available actions.
 
 ## Important limitations and data-safety guidance
 
@@ -60,10 +60,10 @@ Before invitations are sent, the owner must:
 - [x] Confirmed initial cohort: close family, siblings and selected relatives; all initially Viewer-only.
 - [x] Support route approved: WhatsApp with the owner; email fallback vtr.ravikumar@gmail.com.
 - [x] Owner approved participant-facing privacy/lifecycle wording on 2026-11-26.
-- [ ] Verify Control 17's first scheduled cleanup execution before sending invitations.
+- [x] Verified the first production scheduled cleanup execution on 2026-11-30 at 07:47:41 IST; the Cloudflare invocation export records outcome `ok`.
 - [x] Conditional GO approved for a manually managed, gradual invitation sequence after Control 17 closes. The owner will send invitations personally; no automated or bulk invitation campaign.
 
-**Current release state:** Staged beta plan approved; invitations are not yet authorized. The owner will send invitations manually and gradually only after Control 17 is closed. This document does not authorize automated invitations or bulk rollout.
+**Current release state:** Control 17 is closed based on the observed production scheduled execution and approved participant wording. The owner may begin a manually managed, gradual invitation sequence for the selected family cohorts. No automated invitations or bulk rollout are authorized.
 
 
 ## Privacy and lifecycle disclosure — owner approved 2026-11-26
@@ -81,4 +81,4 @@ The owner approved the following participant-facing disclosures for the bounded 
 - Important family records should not be kept only in Vansvriksh. Participants should retain their own appropriate copies.
 - Backup and disaster-recovery arrangements are not represented as a complete production-grade service for this beta.
 
-This approval covers the participant-facing wording only. It does not close Control 17 or authorize invitations. Control 17 remains open until the first scheduled production cleanup execution is observed and recorded.
+The owner confirmed on 2026-11-30 that registration may remain open to any verified Google account. Family participation remains invitation-controlled per family; registration does not grant family access. The first production scheduled cleanup execution was observed on 2026-11-30 at 07:47:41 IST and completed with outcome `ok`. Control 17 is closed; the owner-approved staged invitation plan may proceed manually and gradually.
