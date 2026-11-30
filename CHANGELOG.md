@@ -2,6 +2,50 @@
 
 All notable Vansvriksha releases are documented here. Versions use the format `vMAJOR.MINOR.PATCH` (for example, `v0.2.0`). The major number is currently `0`; the second number is the feature/minor release; the third number is the patch/fix release.
 
+## [0.3.0-beta.1] - 2026-11-30
+
+### Highlights
+- Reached the bounded Friends & Family beta-readiness milestone.
+- Expanded Vansvriksh from a single-family tree into a collaborative, multi-family heritage platform with controlled connections between independent family workspaces.
+
+### Added
+- Independent Google-account registration and family membership based on explicit, email-targeted invitations.
+- Family member directory and Owner/Admin/Editor/Viewer role management.
+- Family Bridges: approved connections between two family workspaces, shown as a clickable family bubble on the relevant marriage relationship.
+- Family-scoped export/import capabilities and operational readiness documentation.
+- Owner/admin person deletion with explicit confirmation and safeguards for deceased profiles and retained references.
+
+### Improved
+- Invitation acceptance is atomic and restricted to the invited Google account.
+- Family and relationship changes are attributed to the authenticated collaborator and recorded in audit history.
+- Family-tree navigation, member/relationship management and large-family usability.
+- Frontend build verification prevents private family-record payloads from being embedded in shipped assets.
+- Scheduled cleanup emits structured, privacy-conscious operational logging.
+
+### Security
+- Expanded authorization and local-D1 integration coverage for family roles, invitations, identity claims, relationship integrity, cross-family resource isolation and family deletion.
+- Added production edge verification and actionable health-check alerting.
+- Preserved private family workspaces and explicit invitation-based access.
+
+### Breaking changes
+- None intended for this beta milestone.
+
+### Migration / upgrade notes
+- This version bump introduces no database migration.
+- Existing application migrations and environment-specific deployment steps remain governed by the deployment workflows. Development data and family connections do not automatically transfer to production.
+
+### Known limitations
+- This is a bounded Friends & Family beta, not a general-availability release.
+- Backup/recovery operating procedures and independent backup/restore evidence remain in the production backlog.
+- Connected-family access is Viewer-only and non-transitive.
+- Public family-history discovery and paid family legacy books are future product directions, not features included in this release.
+
+### Included changes
+- PR #201 — structured scheduled-cleanup logging and regression test.
+- PR #202 — release-branch/workflow reconciliation and validation.
+
+---
+
 ## [0.2.0] - 2026-11-29
 
 ### Highlights
