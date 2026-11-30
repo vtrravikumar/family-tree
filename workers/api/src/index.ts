@@ -1198,9 +1198,22 @@ async function api(request: Request, env: Env, url: URL): Promise<Response> {
 }
 
 export default {
-  async scheduled(_controller: ScheduledController, env: Env, _ctx: ExecutionContext): Promise<void> {
-    await pruneExpiredAuditLogs(env.DB);
-    if(env.PERSON_PHOTOS)await cleanupQueuedPersonPhotoObjects(env.DB,env.PERSON_PHOTOS,100);
+  async scheduled(controller: ScheduledController, env: Env, _ctx: ExecutionContext): Promise<void> {
+    const startedAt = new Date().toISOString();
+    const auditLogsDeleted = await pruneExpiredAuditLogs(env.DB);
+    const photoObjectsDeleted = env.PERSON_PHOTOS
+      ? await cleanupQueuedPersonPhotoObjects(env.DB, env.PERSON_PHOTOS, 100)
+      : 0;
+    console.info(JSON.stringify({
+      event: "scheduled_cleanup_completed",
+      environment: env.APP_ENV,
+      scheduledTime: new Date(controller.scheduledTime).toISOString(),
+      cron: controller.cron,
+      startedAt,
+      completedAt: new Date().toISOString(),
+      auditLogsDeleted,
+      photoObjectsDeleted,
+    }));
   },
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
