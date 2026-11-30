@@ -18,13 +18,14 @@ function drawCrop(canvas:HTMLCanvasElement,bitmap:ImageBitmap,zoom:number,pan:{x
 
 export default function PersonPhotoManager(props:Props){
   const {familyId,personId,displayName,role,canEditRelative=false,lifeStatus,familyPhotoUrl,googlePhotoUrl,onChanged}=props;
-  const [file,setFile]=useState<File|null>(null),[bitmap,setBitmap]=useState<ImageBitmap|null>(null);
+  const [file,setFile]=useState<File|null>(null),[bitmap,setBitmap]=useState<ImageBitmap|null>(null),[imageFailed,setImageFailed]=useState(false);
   const [zoom,setZoom]=useState(1),[pan,setPan]=useState({x:0,y:0});
   const [busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
   const canvasRef=useRef<HTMLCanvasElement|null>(null);
   const dragRef=useRef<{pointerId:number;x:number;y:number;panX:number;panY:number}|null>(null);
   const canManage=(["owner","admin","editor"].includes(role)||canEditRelative)&&lifeStatus!=="deceased";
   const current=familyPhotoUrl?(API+familyPhotoUrl):(googlePhotoUrl||"");
+  useEffect(()=>{setImageFailed(false);},[current]);
 
   useEffect(()=>{
     if(!file){setBitmap(null);return;}
@@ -83,7 +84,7 @@ export default function PersonPhotoManager(props:Props){
   return <section className="person-photo-manager" aria-label={"Portrait for "+displayName}>
     <div className="person-photo-heading"><div><p className="eyebrow">FAMILY ARCHIVE</p><h4>Portrait</h4><p>Preserve a photograph in your family story</p></div><span className="person-photo-lock">Private family photo</span></div>
     <div className="person-photo-current">
-      <div className="person-photo-preview">{current?<img src={current} alt={displayName+" portrait"} crossOrigin="use-credentials" referrerPolicy="no-referrer" onError={e=>{e.currentTarget.style.display="none";}}/>:<span>{displayName.trim().charAt(0).toUpperCase()}</span>}</div>
+      <div className="person-photo-preview">{current&&!imageFailed?<img src={current} alt={displayName+" portrait"} crossOrigin={familyPhotoUrl?"use-credentials":undefined} referrerPolicy="no-referrer" onError={()=>setImageFailed(true)}/>:<span>{displayName.trim().charAt(0).toUpperCase()}</span>}</div>
       <div className="person-photo-current-copy"><strong>{displayName}</strong><small>{familyPhotoUrl?"Family portrait":googlePhotoUrl?"Linked Google profile photo":"Initials avatar"}</small>{familyPhotoUrl&&googlePhotoUrl&&<small>Google photo remains linked as a fallback</small>}</div>
     </div>
     {lifeStatus==="deceased"?<p className="person-photo-locked">This portrait is preserved and cannot be changed because this person is marked deceased.</p>:canManage?<div className="person-photo-editor">
