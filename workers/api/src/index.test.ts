@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import worker, { AUDIT_LOG_RETENTION_DAYS, isGoogleRegistrationAllowed, pruneExpiredAuditLogs, type Env } from "./index";
 
 describe("open Google registration policy", () => {
@@ -822,10 +822,24 @@ describe("application audit-log retention", () => {
     expect(sql).toBe("DELETE FROM audit_logs WHERE created_at < ?");
     expect(bound).toEqual(["2026-08-27T00:00:00.000Z"]);
   });
-  it("runs scheduled cleanup against the bound D1 database", async () => {
+  it("runs scheduled cleanup and emits a privacy-safe structured result", async () => {
     let called = false;
-    const db = { prepare() { return { bind() { return this; }, async run() { called = true; return { meta: { changes: 0 } }; } }; } } as unknown as Env["DB"];
-    await worker.scheduled!({} as ScheduledController, { APP_ENV: "production", DB: db } as Env, {} as ExecutionContext);
+    const db = { prepare() { return { bind() { return this; }, async run() { called = true; return { meta: { changes: 3 } }; } }; } } as unknown as Env["DB"];
+    const log = vi.spyOn(console, "info").mockImplementation(() => {});
+    const scheduledTime = Date.parse("2026-11-30T02:17:00.000Z");
+    await worker.scheduled!({ scheduledTime, cron: "17 2 * * *" } as ScheduledController, { APP_ENV: "production", DB: db } as Env, {} as ExecutionContext);
     expect(called).toBe(true);
+    expect(log).toHaveBeenCalledTimes(1);
+    const event = JSON.parse(String(log.mock.calls[0][0]));
+    expect(event).toMatchObject({
+      event: "scheduled_cleanup_completed",
+      environment: "production",
+      scheduledTime: "2026-11-30T02:17:00.000Z",
+      cron: "17 2 * * *",
+      auditLogsDeleted: 3,
+      photoObjectsDeleted: 0,
+    });
+    expect(Object.keys(event).sort()).toEqual(["auditLogsDeleted", "completedAt", "cron", "environment", "event", "photoObjectsDeleted", "scheduledTime", "startedAt"].sort());
+    log.mockRestore();
   });
 });
