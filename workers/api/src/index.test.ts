@@ -252,6 +252,26 @@ describe("server-side authorization", () => {
     expect(response.status).toBe(200);
   });
 
+  it("creates a private notification for a different account linked to an edited profile", async () => {
+    const writes:Array<{sql:string;bound:unknown[]}>=[];
+    const response=await request("/v1/families/family-1/people/person-1","editor","PUT",{givenName:"Asha",gender:"unspecified",birthDateKind:"unknown"},false,1,false,0,"editor",false,"alive","member@example.com",new Date(Date.now()+60_000).toISOString(),writes);
+    expect(response.status).toBe(200);
+    const notification=writes.find(write=>write.sql.includes("INSERT INTO profile_change_notifications"));
+    expect(notification?.sql).toContain("l.user_id<>?");
+    expect(notification?.sql).toContain("EXISTS (SELECT 1 FROM audit_logs");
+    expect(notification?.bound).toContain("dev-owner");
+  });
+
+  it("scopes notification reads and acknowledgements to the signed-in recipient", async () => {
+    const list=await request("/v1/notifications","viewer");
+    expect(list.status).toBe(200);
+    const writes:Array<{sql:string;bound:unknown[]}>=[];
+    const read=await request("/v1/notifications/notice-1/read","viewer","POST",{},false,1,false,0,"editor",false,"alive","member@example.com",new Date(Date.now()+60_000).toISOString(),writes);
+    expect(read.status).toBe(200);
+    const update=writes.find(write=>write.sql.includes("UPDATE profile_change_notifications"));
+    expect(update?.sql).toContain("recipient_user_id=?");
+    expect(update?.bound).toContain("dev-owner");
+  });
   it("restricts person deletion and deceased-status actions to Owner/Admin", async () => {
     const person="/v1/families/family-1/people/person-1";
     expect((await request(person,"owner","DELETE",{confirmed:true})).status).toBe(200);
