@@ -674,3 +674,26 @@ html{scroll-behavior:smooth;scroll-padding-top:150px}
   .family-bridges-heading>.button-secondary{align-self:flex-start}
   .family-bridge-actions{width:100%}
 }
+
+
+/* Account-level profile change notifications */
+.notification-menu{position:relative;color:#e5ddc7}
+.notification-menu>summary{display:flex;align-items:center;gap:7px;list-style:none;cursor:pointer;padding:9px 11px;border:1px solid #48523c;border-radius:8px;background:#202e22;color:#e5ddc7;font-size:12px}
+.notification-menu>summary::-webkit-details-marker{display:none}
+.notification-menu[open]>summary{border-color:#9c8553}
+.notification-count{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:20px;background:#c3a568;color:#202e22;font-size:10px;font-weight:800}
+.notification-popover{position:absolute;z-index:60;right:0;top:calc(100% + 9px);width:min(360px,calc(100vw - 28px));max-height:420px;overflow:auto;padding:12px;border:1px solid #4a553c;border-radius:10px;background:#202f23;box-shadow:0 14px 34px #0006}
+.notification-popover-heading{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 10px;border-bottom:1px solid #48523c}
+.notification-popover-heading strong{font-size:13px;color:#e5ddc7}
+.notification-popover-heading button{border:0;background:transparent;color:#d9bd7b;font-size:11px;cursor:pointer}
+.notification-list{display:grid}
+.notification-item{border-bottom:1px solid #3e4a37}
+.notification-item:last-child{border-bottom:0}
+.notification-item>button{display:grid;gap:5px;width:100%;padding:12px 7px;border:0;background:transparent;color:#e5ddc7;text-align:left;cursor:pointer}
+.notification-item>button:hover{background:#344331}
+.notification-item strong{font-size:12px;line-height:1.45}
+.notification-item span,.notification-item time{font-size:10px;color:#a9ad94}
+.notification-item small{font-size:10px;color:#d9bd7b}
+.notification-item.unread>button{border-left:2px solid #c3a568;padding-left:10px}
+.notification-empty{margin:12px 3px;color:#a9ad94;font-size:12px;line-height:1.6}
+@media(max-width:700px){.notification-menu>summary{padding:8px}.notification-menu>summary>span:nth-child(2){display:none}}
