@@ -1613,7 +1613,7 @@ body::before {
   .atlas-tree .tree-person-detail strong { color: #29452f !important; }
   .atlas-tree .tree-person-detail span { color: #7d765f !important; }
 }
-@media (prefers-color-scheme: dark) {
+
   :root {
     --color-canvas: #171d16;
     --color-surface: rgba(34,43,31,.78);
@@ -1671,7 +1671,7 @@ body::before {
   }
   .atlas-tree .tree-person-detail strong { color: #f0e6c9 !important; }
   .atlas-tree .tree-person-detail span { color: #c0b38e !important; }
-}
+
 
 @media (prefers-color-scheme: light) and (max-width: 0px) {
   html,body,#root { background-color: #f3eddd !important; color: #293a2b !important; }
@@ -1693,7 +1693,7 @@ body::before {
     background: rgba(97,117,75,.10) !important;
   }
 }
-@media (prefers-color-scheme: dark) {
+
   html,body,#root { background-color: #1b2118 !important; color: #eee6d2 !important; }
   body {
     background:
@@ -1706,7 +1706,7 @@ body::before {
     color: #ead9a8 !important;
     background: rgba(188,162,102,.10) !important;
   }
-}
+
 
 
 /* Heritage Atlas refinement — accessible labels and quiet disclosure controls */
@@ -1852,7 +1852,7 @@ body::before {
   border-color: #a88b4f !important;
 }
 .new-person-link select option { color: #293a2b; background: #f7f2e5; }
-@media (prefers-color-scheme: dark) {
+
   .people-directory-heading,.heritage-section-heading { color: #e9e0c9; border-bottom-color: rgba(194,174,119,.22); }
   .people-directory-heading h3,.heritage-section-heading h3 { color: #e9e0c9; }
   .people-directory-count,.heritage-section-meta .count { color: #d4b978; border-color: rgba(194,174,119,.28); background: rgba(194,174,119,.10); }
@@ -1872,7 +1872,7 @@ body::before {
   }
   .new-person-link select option { color: #eee6d2; background: #252d22; }
   .atlas-tree .tree-viewport svg text[font-size="12"] { stroke: rgba(27,35,25,.72); }
-}
+
 @media (max-width: 600px) {
   .people-directory-summary-meta,.heritage-section-meta { gap: 7px; }
   .heritage-disclosure-label { display: none; }
@@ -1930,7 +1930,7 @@ body::before {
 .tree-legend .legend-parent { background: #8f9b70; }
 .tree-legend .legend-spouse { background: #d8b765; }
 .tree-legend .legend-sibling { background: #a88b4f; }
-@media (prefers-color-scheme: dark) {
+
   .people-directory-disclosure,
   .heritage-relationships {
     background: rgba(42,49,35,.72) !important;
@@ -1938,7 +1938,7 @@ body::before {
   }
   .people-directory-disclosure[open] > summary,
   .heritage-relationships[open] > summary { border-bottom-color: rgba(194,174,119,.18); }
-}
+
 @media (max-width: 700px) {
   .tree-legend { flex-wrap: wrap; row-gap: 8px; }
   .people-directory-disclosure > summary,
@@ -2725,4 +2725,51 @@ details[open] > .heritage-section-heading .heritage-disclosure-mark {
 }
 .viewer-identity-card .identity-dismiss:hover{
   background:rgba(194,164,103,.16) !important;
+}
+
+
+/* Accessibility and theme consistency: the heritage forest palette is the
+   product theme, independent of the visitor's operating-system preference. */
+.relationship-row small {
+  color: #b5ad96 !important;
+}
+.profile-connection-group h5 {
+  color: #d4b978 !important;
+}
+.profile-connections h4 span {
+  color: #f1e8ce !important;
+}
+.person-photo-browse {
+  color: #fff4d8 !important;
+  background: #65512e !important;
+  border-color: #a78c52 !important;
+}
+.avatar-memorial {
+  background: #60665d !important;
+  color: #fff !important;
+}
+.version-link:hover {
+  color: #f0d9a0 !important;
+  background: rgba(185,154,96,.14) !important;
+  border-color: rgba(185,154,96,.52) !important;
+}
+.person-actions-menu > summary {
+  color: #e9e2cf !important;
+  background: #29382a !important;
+  border-color: rgba(190,174,125,.38) !important;
+}
+.person-actions-menu[open] > summary {
+  color: #f1e8ce !important;
+  background: rgba(185,154,96,.18) !important;
+  border-color: #b99a60 !important;
+}
+.avatar {
+  background: #3d5139 !important;
+  color: #f1e8ce !important;
+  border: 1px solid rgba(190,174,125,.45);
+}
+.family-member-avatar {
+  background: #315f80 !important;
+  color: #c9e4f3 !important;
+  border-color: rgba(190,174,125,.5) !important;
 }
