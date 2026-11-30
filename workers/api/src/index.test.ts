@@ -53,6 +53,7 @@ function makeEnv(role: string | null = "owner", session = false, batchChanges = 
           return null;
         },
         async all() {
+          observedWrites?.push({sql,bound:[...bound]});
           if(sql.includes("FROM persons WHERE family_id=? AND id IN (?,?)")){
             const familyId=bound[0],requested=[bound[1],bound[2]];
             return {results:familyId==="family-1"?requested.filter(personId=>personId==="person-1"||personId==="person-2").map(id=>({id})):[]};
@@ -263,9 +264,12 @@ describe("server-side authorization", () => {
   });
 
   it("scopes notification reads and acknowledgements to the signed-in recipient", async () => {
-    const list=await request("/v1/notifications","viewer");
-    expect(list.status).toBe(200);
     const writes:Array<{sql:string;bound:unknown[]}>=[];
+    const list=await request("/v1/notifications","viewer","GET",undefined,false,1,false,0,"editor",false,"alive","member@example.com",new Date(Date.now()+60_000).toISOString(),writes);
+    expect(list.status).toBe(200);
+    const query=writes.find(write=>write.sql.includes("FROM profile_change_notifications"));
+    expect(query?.sql).toContain("WHERE n.recipient_user_id=?");
+    expect(query?.bound).toContain("dev-owner");
     const read=await request("/v1/notifications/notice-1/read","viewer","POST",{},false,1,false,0,"editor",false,"alive","member@example.com",new Date(Date.now()+60_000).toISOString(),writes);
     expect(read.status).toBe(200);
     const update=writes.find(write=>write.sql.includes("UPDATE profile_change_notifications"));
