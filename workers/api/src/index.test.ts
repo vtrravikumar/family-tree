@@ -335,6 +335,15 @@ describe("server-side authorization", () => {
     expect((await response.json() as {error:{code:string}}).error.code).toBe("identity_already_linked");
   });
 
+  it("prevents another Google account from claiming a profile that is already linked", async () => {
+    const existing={person_id:"person-1",user_id:"someone-else",linked_at:"2026-11-27T09:00:00.000Z"};
+    const writes:Array<{sql:string;bound:unknown[]}>=[]; 
+    const response=await request("/v1/families/family-1/identity-claims","editor","POST",{personId:"person-1"},false,1,false,0,"editor",false,"alive","member@example.com",new Date(Date.now()+60_000).toISOString(),writes,"another-user","pending",existing);
+    expect(response.status).toBe(409);
+    expect((await response.json() as {error:{code:string}}).error.code).toBe("identity_already_linked");
+    expect(writes.filter(write=>/INSERT INTO person_identity_(claims|links)/.test(write.sql))).toHaveLength(0);
+  });
+
   it("allows every family role to request claims while only Owners can claim directly", async () => {
     for(const role of ["admin","editor","viewer"]){
       const response=await request("/v1/families/family-1/identity-claims",role,"POST",{personId:"person-1"});
