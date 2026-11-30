@@ -20,15 +20,13 @@
 - Keep development and production environments, databases and secrets separate.
 - Back up and validate existing family data before production migration.
 
-## Beta registration gate
+## Google registration and family access
 
-- Existing Google identities may continue to sign in.
-- A new Google identity may register only when its normalized email matches a configured `BETA_ALLOWED_EMAILS` entry, the configured initial-owner or Super Admin email, or an unexpired pending family invitation.
-- Invitation matching is case-insensitive and checks both `status='pending'` and `expires_at` against the current server time. Expired, revoked and accepted invitations do not authorize registration.
-- A pending invitation is the self-service onboarding path: the invitee signs in with the invited Google email, then accepts the invitation through the normal invitation flow.
-- Uninvited new identities receive `403 registration_not_invited`; no user, session or sample-family membership is created.
-- Keep the allowlist limited to intended beta participants. Configure it separately per Worker environment; never use a development allowlist as production approval.
-- This gate controls new account creation, not existing account access or family authorization. Family membership and role checks remain mandatory on every family API route.
+- Registration is open to anyone who successfully authenticates with a verified Google identity. The owner explicitly confirmed this policy on 2026-11-30.
+- Creating a Vansvriksh account does not grant access to any family. Family data and actions remain protected by family membership and role checks on every API route.
+- Participation in a family such as Komal Family or Raman Family requires a valid invitation to that specific family. Invitation matching is case-insensitive and checks `status='pending'` and `expires_at` against server time; expired, revoked and accepted invitations cannot be used again.
+- Invitees must sign in with the Google email address to which the invitation was sent, then accept through the normal invitation flow.
+- Keep family membership and authorization checks mandatory regardless of whether the account was self-registered or created after an invitation. Do not treat Google registration, account existence or possession of a different family's membership as authorization for another family.
 
 ## Role and permission boundaries
 
