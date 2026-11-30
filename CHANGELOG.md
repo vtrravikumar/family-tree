@@ -42,7 +42,6 @@ All notable Vansvriksha releases are documented here. Versions use the format `v
 
 ### Included changes
 - PR #201 — structured scheduled-cleanup logging and regression test.
-- PR #202 — release-branch/workflow reconciliation and validation.
 
 ---
 
