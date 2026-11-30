@@ -4,9 +4,9 @@ type Notification={
   id:string;family_id:string;person_id:string;event_type:string;created_at:string;read_at:string|null;
   family_name:string;person_name:string;actor_name:string;
 };
-type Props={request:(path:string,method?:string,payload?:unknown)=>Promise<unknown>};
+type Props={request:(path:string,method?:string,payload?:unknown)=>Promise<unknown>;onOpen:(familyId:string,personId:string)=>void};
 
-export default function NotificationBell({request}:Props){
+export default function NotificationBell({request,onOpen}:Props){
   const [items,setItems]=useState<Notification[]>([]);
   const [error,setError]=useState("");
   const [loading,setLoading]=useState(false);
@@ -20,8 +20,8 @@ export default function NotificationBell({request}:Props){
   useEffect(()=>{void refresh();},[refresh]);
   async function markRead(item:Notification){
     if(item.read_at)return;
-    try{await request("/v1/notifications/"+item.id+"/read","POST");setItems(current=>current.map(value=>value.id===item.id?{...value,read_at:new Date().toISOString()}:value));}
-    catch(e){setError(e instanceof Error?e.message:"Notification could not be marked as read.");}
+    try{if(!item.read_at){await request("/v1/notifications/"+item.id+"/read","POST");setItems(current=>current.map(value=>value.id===item.id?{...value,read_at:new Date().toISOString()}:value));}onOpen(item.family_id,item.person_id);}
+    catch(e){setError(e instanceof Error?e.message:"Notification could not be opened.");}
   }
   return <details className="notification-menu">
     <summary aria-label={unread?unread+" unread notifications":"Notifications"} title="Notifications">
