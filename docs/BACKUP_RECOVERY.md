@@ -35,14 +35,14 @@ The workflow uses a dedicated Cloudflare API token rather than the general deplo
    - CLOUDFLARE_BACKUP_PROVISION_TOKEN: the one-time bucket provisioning token.
    - CLOUDFLARE_BACKUP_API_TOKEN: the restricted recurring backup token.
    - CLOUDFLARE_ACCOUNT_ID: use the existing repository secret if already configured; otherwise add it. Keep these as repository secrets so scheduled backups are not blocked by deployment-environment approval rules.
-3. Generate an age key pair on a trusted local machine:
+4. Generate an age key pair on a trusted local machine:
 
        age-keygen -o vansvriksh-backup-age-identity.txt
        age-keygen -y vansvriksh-backup-age-identity.txt
 
-4. Keep the private identity file in two secure offline locations (for example, an encrypted offline drive and a password manager). Never commit it or paste it into chat.
-5. In GitHub Settings → Secrets and variables → Actions → Variables, add BACKUP_AGE_RECIPIENT containing the public age1... recipient printed by the second command.
-6. The workflow is restricted to main and does not use a protected deployment environment, so unattended scheduled backups can run even if production deployments require approval.
+5. Keep the private identity file in two secure offline locations (for example, an encrypted offline drive and a password manager). Never commit it or paste it into chat.
+6. In GitHub Settings → Secrets and variables → Actions → Variables, add BACKUP_AGE_RECIPIENT containing the public age1... recipient printed by the second command.
+7. The workflow is restricted to main and does not use a protected deployment environment, so unattended scheduled backups can run even if production deployments require approval.
 
 The runner receives only the public age recipient and cannot decrypt backups. Losing the private identity means losing the ability to decrypt all backups.
 
