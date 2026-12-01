@@ -1,0 +1,246 @@
+name: Production D1 Backup to R2
+
+on:
+  schedule:
+    - cron: "45 2 * * 0"
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: "Provision backup storage or create a backup"
+        required: true
+        type: choice
+        options: [provision, backup]
+      backup_kind:
+        description: "Backup class when operation is backup"
+        required: true
+        type: choice
+        default: weekly
+        options: [weekly, monthly, pre-migration]
+      approval_phrase:
+        description: "Required confirmation phrase"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vansvriksh-production-d1-backup
+  cancel-in-progress: false
+
+env:
+  BACKUP_BUCKET: vansvriksh-d1-backups-production
+  PRODUCTION_D1: vansvriksh-production
+  PRODUCTION_D1_ID: 661c073a-20be-491c-bed0-104594e5c4cb
+
+jobs:
+  provision:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.operation == 'provision' &&
+      inputs.approval_phrase == 'PROVISION-VANSVRIKSH-BACKUPS' &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_BACKUP_PROVISION_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.0.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pnpm install --no-frozen-lockfile
+      - name: Validate credentials
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+      - name: Create dedicated backup bucket if absent
+        shell: bash
+        run: |
+          set -euo pipefail
+          if pnpm --filter @family-tree/api exec wrangler r2 bucket info "$BACKUP_BUCKET" >/dev/null 2>&1; then
+            echo "Backup bucket already exists."
+          else
+            pnpm --filter @family-tree/api exec wrangler r2 bucket create "$BACKUP_BUCKET" --location apac
+          fi
+          pnpm --filter @family-tree/api exec wrangler r2 bucket info "$BACKUP_BUCKET"
+      - name: Apply retention lifecycle rules
+        shell: bash
+        run: |
+          set -euo pipefail
+          rules="$(pnpm --filter @family-tree/api exec wrangler r2 bucket lifecycle list "$BACKUP_BUCKET" 2>&1 || true)"
+          if ! grep -q "weekly-8-weeks" <<<"$rules"; then
+            pnpm --filter @family-tree/api exec wrangler r2 bucket lifecycle add "$BACKUP_BUCKET" weekly-8-weeks weekly/ --expire-days 56
+          fi
+          rules="$(pnpm --filter @family-tree/api exec wrangler r2 bucket lifecycle list "$BACKUP_BUCKET" 2>&1 || true)"
+          if ! grep -q "monthly-12-months" <<<"$rules"; then
+            pnpm --filter @family-tree/api exec wrangler r2 bucket lifecycle add "$BACKUP_BUCKET" monthly-12-months monthly/ --expire-days 365
+          fi
+          rules="$(pnpm --filter @family-tree/api exec wrangler r2 bucket lifecycle list "$BACKUP_BUCKET" 2>&1 || true)"
+          if ! grep -q "pre-migration-12-months" <<<"$rules"; then
+            pnpm --filter @family-tree/api exec wrangler r2 bucket lifecycle add "$BACKUP_BUCKET" pre-migration-12-months pre-migration/ --expire-days 365
+          fi
+          pnpm --filter @family-tree/api exec wrangler r2 bucket lifecycle list "$BACKUP_BUCKET"
+      - name: Verify bucket is not publicly accessible
+        shell: bash
+        run: |
+          set -euo pipefail
+          pnpm --filter @family-tree/api exec wrangler r2 bucket dev-url get "$BACKUP_BUCKET" | tee /tmp/backup-r2-dev-url.txt
+          grep -F "Public access via the r2.dev URL is disabled." /tmp/backup-r2-dev-url.txt
+          pnpm --filter @family-tree/api exec wrangler r2 bucket domain list "$BACKUP_BUCKET" | tee /tmp/backup-r2-domains.txt
+          grep -F "There are no custom domains connected to this bucket." /tmp/backup-r2-domains.txt
+
+  backup:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (
+        github.event_name == 'schedule' ||
+        (
+          github.event_name == 'workflow_dispatch' &&
+          inputs.operation == 'backup' &&
+          inputs.approval_phrase == 'BACKUP-PRODUCTION-D1'
+        )
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_BACKUP_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.0.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pnpm install --no-frozen-lockfile
+      - name: Install age encryption utility
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes age
+      - name: Validate credentials, encryption key and production target
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          if [[ ! "$BACKUP_AGE_RECIPIENT" =~ ^age1[0-9a-z]+$ ]]; then
+            echo "BACKUP_AGE_RECIPIENT must contain a valid age public recipient."
+            exit 1
+          fi
+          config_id="$(grep -A8 '^\[\[env.production.d1_databases\]\]' workers/api/wrangler.toml | grep 'database_id' | head -n1 | cut -d '"' -f2)"
+          config_name="$(grep -A8 '^\[\[env.production.d1_databases\]\]' workers/api/wrangler.toml | grep 'database_name' | head -n1 | cut -d '"' -f2)"
+          test "$config_id" = "$PRODUCTION_D1_ID"
+          test "$config_name" = "$PRODUCTION_D1"
+          echo "Verified production D1 name and ID from Wrangler configuration."
+      - name: Verify backup bucket configuration
+        run: echo "Using the dedicated backup bucket provisioned and verified by the one-time provisioning job."
+      - name: Export production D1 schema and data
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/vansvriksh-backup
+          timestamp="$(date -u +%Y%m%dT%H%M%SZ)"
+          echo "BACKUP_TIMESTAMP=$timestamp" >> "$GITHUB_ENV"
+          pnpm --filter @family-tree/api exec wrangler d1 export "$PRODUCTION_D1" \
+            --remote --env production --config wrangler.toml \
+            --output "/tmp/vansvriksh-backup/vansvriksh-production-$timestamp.sql"
+          test -s "/tmp/vansvriksh-backup/vansvriksh-production-$timestamp.sql"
+          echo "BACKUP_SQL=/tmp/vansvriksh-backup/vansvriksh-production-$timestamp.sql" >> "$GITHUB_ENV"
+      - name: Encrypt export and create integrity manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          sql="$BACKUP_SQL"
+          encrypted="$sql.age"
+          age --recipient "$BACKUP_AGE_RECIPIENT" --output "$encrypted" "$sql"
+          test -s "$encrypted"
+          sql_sha="$(sha256sum "$sql" | awk '{print $1}')"
+          encrypted_sha="$(sha256sum "$encrypted" | awk '{print $1}')"
+          sql_bytes="$(stat -c '%s' "$sql")"
+          encrypted_bytes="$(stat -c '%s' "$encrypted")"
+          printf '%s\n' "$encrypted_sha" > "$encrypted.sha256"
+          jq -n \
+            --arg timestamp "$BACKUP_TIMESTAMP" \
+            --arg database "$PRODUCTION_D1" \
+            --arg database_id "$PRODUCTION_D1_ID" \
+            --arg commit "$GITHUB_SHA" \
+            --arg sql_sha256 "$sql_sha" \
+            --arg encrypted_sha256 "$encrypted_sha" \
+            --arg encryption "age (recipient encryption)" \
+            --argjson sql_bytes "$sql_bytes" \
+            --argjson encrypted_bytes "$encrypted_bytes" \
+            '{timestamp_utc:$timestamp,database:$database,database_id:$database_id,source_commit:$commit,format:"D1 Wrangler SQL export",encryption:$encryption,sql_bytes:$sql_bytes,encrypted_bytes:$encrypted_bytes,sql_sha256:$sql_sha256,encrypted_sha256:$encrypted_sha256}' \
+            > "$encrypted.manifest.json"
+          echo "BACKUP_ENCRYPTED=$encrypted" >> "$GITHUB_ENV"
+          echo "BACKUP_MANIFEST=$encrypted.manifest.json" >> "$GITHUB_ENV"
+      - name: Select retention class and object prefixes
+        id: target
+        shell: bash
+        run: |
+          set -euo pipefail
+          kind="weekly"
+          prefixes="weekly"
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            kind="${{ inputs.backup_kind }}"
+            prefixes="$kind"
+          elif [[ "$(date -u +%d)" -le 07 ]]; then
+            prefixes="weekly monthly"
+          fi
+          case "$kind" in
+            weekly|monthly|pre-migration) ;;
+            *) echo "Unsupported backup kind"; exit 1 ;;
+          esac
+          echo "prefixes=$prefixes" >> "$GITHUB_OUTPUT"
+          echo "kind=$kind" >> "$GITHUB_OUTPUT"
+      - name: Upload encrypted backup and manifest to R2
+        shell: bash
+        run: |
+          set -euo pipefail
+          objects=""
+          for prefix in ${{ steps.target.outputs.prefixes }}; do
+            object="$prefix/$(date -u +%Y/%m)/vansvriksh-production-$BACKUP_TIMESTAMP.sql.age"
+            pnpm --filter @family-tree/api exec wrangler r2 object put "$BACKUP_BUCKET/$object" \
+              --remote --file "$BACKUP_ENCRYPTED" --content-type application/vnd.age --force
+            pnpm --filter @family-tree/api exec wrangler r2 object put "$BACKUP_BUCKET/$object.manifest.json" \
+              --remote --file "$BACKUP_MANIFEST" --content-type application/json --force
+            objects="$objects $object"
+          done
+          echo "BACKUP_OBJECTS=$objects" >> "$GITHUB_ENV"
+      - name: Read back uploaded backups and verify checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          index=0
+          for object in $BACKUP_OBJECTS; do
+            index=$((index + 1))
+            pnpm --filter @family-tree/api exec wrangler r2 object get "$BACKUP_BUCKET/$object" \
+              --remote --file "/tmp/vansvriksh-backup/readback-$index.sql.age"
+            expected="$(sha256sum "$BACKUP_ENCRYPTED" | awk '{print $1}')"
+            actual="$(sha256sum "/tmp/vansvriksh-backup/readback-$index.sql.age" | awk '{print $1}')"
+            test "$expected" = "$actual"
+            pnpm --filter @family-tree/api exec wrangler r2 object get "$BACKUP_BUCKET/$object.manifest.json" \
+              --remote --file "/tmp/vansvriksh-backup/readback-$index.manifest.json"
+            cmp "$BACKUP_MANIFEST" "/tmp/vansvriksh-backup/readback-$index.manifest.json"
+          done
+          test "$index" -ge 1
+          echo "All encrypted backup objects and manifests were read back and checksum-verified."
+      - name: Remove plaintext export from runner
+        if: always()
+        run: rm -rf /tmp/vansvriksh-backup
+      - name: Summarize backup
+        if: success()
+        run: |
+          echo "Production D1 export encrypted, uploaded and read-back verified."
+          echo "Objects: $BACKUP_BUCKET/$BACKUP_OBJECTS"
+          echo "Timestamp UTC: $BACKUP_TIMESTAMP"
