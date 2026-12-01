@@ -162,7 +162,7 @@ jobs:
           timestamp="$(date -u +%Y%m%dT%H%M%SZ)"
           echo "BACKUP_TIMESTAMP=$timestamp" >> "$GITHUB_ENV"
           pnpm --filter @family-tree/api exec wrangler d1 export "$PRODUCTION_D1" \
-            --remote --env production --config workers/api/wrangler.toml \
+            --remote --env production --config wrangler.toml \
             --output "/tmp/vansvriksh-backup/vansvriksh-production-$timestamp.sql"
           test -s "/tmp/vansvriksh-backup/vansvriksh-production-$timestamp.sql"
           echo "BACKUP_SQL=/tmp/vansvriksh-backup/vansvriksh-production-$timestamp.sql" >> "$GITHUB_ENV"
@@ -193,49 +193,57 @@ jobs:
             > "$encrypted.manifest.json"
           echo "BACKUP_ENCRYPTED=$encrypted" >> "$GITHUB_ENV"
           echo "BACKUP_MANIFEST=$encrypted.manifest.json" >> "$GITHUB_ENV"
-      - name: Select retention class and object prefix
+      - name: Select retention class and object prefixes
         id: target
         shell: bash
         run: |
           set -euo pipefail
           kind="weekly"
+          prefixes="weekly"
           if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
             kind="${{ inputs.backup_kind }}"
+            prefixes="$kind"
           elif [[ "$(date -u +%d)" -le 07 ]]; then
-            kind="monthly"
+            prefixes="weekly monthly"
           fi
           case "$kind" in
-            weekly) prefix="weekly" ;;
-            monthly) prefix="monthly" ;;
-            pre-migration) prefix="pre-migration" ;;
+            weekly|monthly|pre-migration) ;;
             *) echo "Unsupported backup kind"; exit 1 ;;
           esac
-          echo "prefix=$prefix" >> "$GITHUB_OUTPUT"
+          echo "prefixes=$prefixes" >> "$GITHUB_OUTPUT"
           echo "kind=$kind" >> "$GITHUB_OUTPUT"
       - name: Upload encrypted backup and manifest to R2
         shell: bash
         run: |
           set -euo pipefail
-          prefix="${{ steps.target.outputs.prefix }}"
-          object="$prefix/$(date -u +%Y/%m)/vansvriksh-production-$BACKUP_TIMESTAMP.sql.age"
-          pnpm --filter @family-tree/api exec wrangler r2 object put "$BACKUP_BUCKET/$object" \
-            --remote --file "$BACKUP_ENCRYPTED" --content-type application/vnd.age --force
-          pnpm --filter @family-tree/api exec wrangler r2 object put "$BACKUP_BUCKET/$object.manifest.json" \
-            --remote --file "$BACKUP_MANIFEST" --content-type application/json --force
-          echo "BACKUP_OBJECT=$object" >> "$GITHUB_ENV"
-      - name: Read back uploaded backup and verify checksum
+          objects=""
+          for prefix in ${{ steps.target.outputs.prefixes }}; do
+            object="$prefix/$(date -u +%Y/%m)/vansvriksh-production-$BACKUP_TIMESTAMP.sql.age"
+            pnpm --filter @family-tree/api exec wrangler r2 object put "$BACKUP_BUCKET/$object" \
+              --remote --file "$BACKUP_ENCRYPTED" --content-type application/vnd.age --force
+            pnpm --filter @family-tree/api exec wrangler r2 object put "$BACKUP_BUCKET/$object.manifest.json" \
+              --remote --file "$BACKUP_MANIFEST" --content-type application/json --force
+            objects="$objects $object"
+          done
+          echo "BACKUP_OBJECTS=$objects" >> "$GITHUB_ENV"
+      - name: Read back uploaded backups and verify checksums
         shell: bash
         run: |
           set -euo pipefail
-          pnpm --filter @family-tree/api exec wrangler r2 object get "$BACKUP_BUCKET/$BACKUP_OBJECT" \
-            --remote --file /tmp/vansvriksh-backup/readback.sql.age
-          expected="$(sha256sum "$BACKUP_ENCRYPTED" | awk '{print $1}')"
-          actual="$(sha256sum /tmp/vansvriksh-backup/readback.sql.age | awk '{print $1}')"
-          test "$expected" = "$actual"
-          pnpm --filter @family-tree/api exec wrangler r2 object get "$BACKUP_BUCKET/$BACKUP_OBJECT.manifest.json" \
-            --remote --file /tmp/vansvriksh-backup/readback.manifest.json
-          cmp "$BACKUP_MANIFEST" /tmp/vansvriksh-backup/readback.manifest.json
-          echo "Encrypted object and manifest were read back from R2 and checksum-verified."
+          index=0
+          for object in $BACKUP_OBJECTS; do
+            index=$((index + 1))
+            pnpm --filter @family-tree/api exec wrangler r2 object get "$BACKUP_BUCKET/$object" \
+              --remote --file "/tmp/vansvriksh-backup/readback-$index.sql.age"
+            expected="$(sha256sum "$BACKUP_ENCRYPTED" | awk '{print $1}')"
+            actual="$(sha256sum "/tmp/vansvriksh-backup/readback-$index.sql.age" | awk '{print $1}')"
+            test "$expected" = "$actual"
+            pnpm --filter @family-tree/api exec wrangler r2 object get "$BACKUP_BUCKET/$object.manifest.json" \
+              --remote --file "/tmp/vansvriksh-backup/readback-$index.manifest.json"
+            cmp "$BACKUP_MANIFEST" "/tmp/vansvriksh-backup/readback-$index.manifest.json"
+          done
+          test "$index" -ge 1
+          echo "All encrypted backup objects and manifests were read back and checksum-verified."
       - name: Remove plaintext export from runner
         if: always()
         run: rm -rf /tmp/vansvriksh-backup
@@ -243,5 +251,5 @@ jobs:
         if: success()
         run: |
           echo "Production D1 export encrypted, uploaded and read-back verified."
-          echo "Object: $BACKUP_BUCKET/$BACKUP_OBJECT"
+          echo "Objects: $BACKUP_BUCKET/$BACKUP_OBJECTS"
           echo "Timestamp UTC: $BACKUP_TIMESTAMP"
