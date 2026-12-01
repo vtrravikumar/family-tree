@@ -251,5 +251,5 @@ jobs:
         if: success()
         run: |
           echo "Production D1 export encrypted, uploaded and read-back verified."
-          echo "Objects: $BACKUP_BUCKET/$BACKUP_OBJECTS"
+          echo "Objects: $BACKUP_BUCKET$BACKUP_OBJECTS"
           echo "Timestamp UTC: $BACKUP_TIMESTAMP"
