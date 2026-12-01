@@ -27,10 +27,10 @@ R2 lifecycle deletion is asynchronous; Cloudflare says objects are typically rem
 
 ## One-time owner setup
 
-The workflow uses a dedicated Cloudflare API token rather than the general deployment token.
+The workflow uses separate Cloudflare API tokens rather than the general deployment token. It does not reference a protected GitHub Actions environment, so scheduled backups are not blocked by environment approval gates.
 
 1. In Cloudflare, create a provisioning token with account-level Workers R2 Storage Write. It is used only once to create the dedicated bucket and lifecycle rules; do not grant D1, Workers deployment, Pages, DNS or unrelated permissions.
-2. Create a separate recurring backup token with D1 Read and Workers R2 Storage Bucket Item Write scoped only to the vansvriksh-d1-backups-production bucket. Do not grant account-wide R2 access to this recurring token.
+2. Create a separate recurring backup token with D1 Read and Workers R2 Storage Bucket Item Read and Write scoped only to the vansvriksh-d1-backups-production bucket. Do not grant account-wide R2 access to this recurring token.
 3. In GitHub Settings → Secrets and variables → Actions → Repository secrets, add:
    - CLOUDFLARE_BACKUP_PROVISION_TOKEN: the one-time bucket provisioning token.
    - CLOUDFLARE_BACKUP_API_TOKEN: the restricted recurring backup token.
