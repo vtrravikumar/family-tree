@@ -43,7 +43,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_BACKUP_API_TOKEN }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_BACKUP_PROVISION_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
@@ -143,15 +143,6 @@ jobs:
           test "$config_id" = "$PRODUCTION_D1_ID"
           test "$config_name" = "$PRODUCTION_D1"
           echo "Verified production D1 name and ID from Wrangler configuration."
-      - name: Verify backup bucket and retention rules
-        shell: bash
-        run: |
-          set -euo pipefail
-          pnpm --filter @family-tree/api exec wrangler r2 bucket info "$BACKUP_BUCKET"
-          rules="$(pnpm --filter @family-tree/api exec wrangler r2 bucket lifecycle list "$BACKUP_BUCKET")"
-          grep -q "weekly-8-weeks" <<<"$rules"
-          grep -q "monthly-12-months" <<<"$rules"
-          grep -q "pre-migration-12-months" <<<"$rules"
       - name: Export production D1 schema and data
         shell: bash
         run: |

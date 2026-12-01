@@ -29,9 +29,11 @@ R2 lifecycle deletion is asynchronous; Cloudflare says objects are typically rem
 
 The workflow uses a dedicated Cloudflare API token rather than the general deployment token.
 
-1. In Cloudflare, create an API token scoped to the account with D1 Read and Workers R2 Storage Write. Do not grant Workers deployment, Pages, DNS or unrelated permissions.
-2. In GitHub Settings → Secrets and variables → Actions → Repository secrets, add:
-   - CLOUDFLARE_BACKUP_API_TOKEN: the dedicated token above.
+1. In Cloudflare, create a provisioning token with account-level Workers R2 Storage Write. It is used only once to create the dedicated bucket and lifecycle rules; do not grant D1, Workers deployment, Pages, DNS or unrelated permissions.
+2. Create a separate recurring backup token with D1 Read and Workers R2 Storage Bucket Item Write scoped only to the vansvriksh-d1-backups-production bucket. Do not grant account-wide R2 access to this recurring token.
+3. In GitHub Settings → Secrets and variables → Actions → Repository secrets, add:
+   - CLOUDFLARE_BACKUP_PROVISION_TOKEN: the one-time bucket provisioning token.
+   - CLOUDFLARE_BACKUP_API_TOKEN: the restricted recurring backup token.
    - CLOUDFLARE_ACCOUNT_ID: use the existing repository secret if already configured; otherwise add it. Keep these as repository secrets so scheduled backups are not blocked by deployment-environment approval rules.
 3. Generate an age key pair on a trusted local machine:
 
@@ -119,7 +121,7 @@ A production restore is a separate change with separate approval. Prepare a reco
 
 - Never store plaintext SQL exports, private age identities, API tokens or family data in GitHub.
 - Keep two secure offline copies of the age private identity.
-- Keep the backup API token scoped to D1 Read and R2 Write; do not reuse the broad deployment token.
+- Keep the recurring backup token scoped to D1 Read and R2 Bucket Item Write for the dedicated backup bucket only. The provisioning token is used only to create that bucket and its lifecycle rules.
 - Never enable public r2.dev access or attach a public custom domain to the backup bucket.
 - Never delete the last known-good backup while rotating or testing.
 - Never run a Time Travel restore, production import, cutover or destructive production data change without separate explicit approval.
@@ -145,7 +147,7 @@ A production restore is a separate change with separate approval. Prepare a reco
 
 - [ ] Dedicated Cloudflare API token created with D1 Read and Workers R2 Storage Write only.
 - [ ] Age key pair generated; private identity retained offline in two secure locations.
-- [ ] Repository Actions secret CLOUDFLARE_BACKUP_API_TOKEN configured.
+- [ ] Repository Actions secrets CLOUDFLARE_BACKUP_PROVISION_TOKEN and CLOUDFLARE_BACKUP_API_TOKEN configured.
 - [ ] Repository Actions variable BACKUP_AGE_RECIPIENT configured.
 - [ ] Dedicated private R2 backup bucket provisioned.
 - [ ] Lifecycle rules verified: weekly 56 days, monthly 365 days, pre-migration 365 days.
