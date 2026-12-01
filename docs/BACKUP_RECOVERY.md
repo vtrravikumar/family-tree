@@ -1,120 +1,130 @@
 # D1 Backup and Recovery Runbook
 
-Status: draft for owner approval. This document describes the current protection and a proposed operating procedure. It does not authorize a production export, restore, database change or deployment.
+Status: **Implementation prepared on preview; production provisioning and first backup require the owner-side GitHub Actions credentials and encryption-key setup described below.** Production restore remains a separately approved, destructive operation.
 
 ## Scope and production target
 
-- Worker: `family-tree-api-production`
-- D1 database: `vansvriksh-production`
-- D1 database ID: configured in `workers/api/wrangler.toml` under `[env.production]`
-- Development database: `vansvriksh-dev`; never use it as a substitute for a production backup.
-- Production and development data must remain separate.
+- Worker: family-tree-api-production
+- D1 database: vansvriksh-production
+- Production D1 database ID: 661c073a-20be-491c-bed0-104594e5c4cb
+- Development database: vansvriksh-dev; never use it as a substitute for a production backup.
+- Dedicated backup bucket: vansvriksh-d1-backups-production
+- Existing photo buckets vansvriksh-person-photos-dev and vansvriksh-person-photos-production are not backup destinations and must remain untouched.
 
-Backups contain personal family information. Treat SQL exports, restore files and copied databases as sensitive production data.
+Backups contain personal family information. SQL exports are encrypted client-side with age before upload. The age private identity stays offline; only the public recipient is stored as a GitHub Actions repository variable.
 
-## Current protection and evidence
+## Backup policy
 
-- The owner confirmed the account is on Workers Free. Cloudflare D1 Time Travel provides point-in-time recovery for the preceding seven days on this plan.
-- Time Travel is always enabled for supported D1 databases; it is not a scheduled downloadable backup.
-- A current production Time Travel bookmark was previously retrieved.
-- A separate APAC scratch D1 restore rehearsal succeeded. Production data was not restored or modified during that rehearsal.
-- A complete, independently retained production SQL export and its recurring schedule have not yet been established.
-- The previous restore rehearsal validates the basic recovery capability, but it does not prove a complete production backup/restore cycle.
-- The owner's Synology NAS is currently unavailable because one disk is unresponsive. It is excluded from this backup plan until the hardware issue is resolved and storage integrity is verified.
-
-Cloudflare references:
-- [D1 Time Travel and backups](https://developers.cloudflare.com/d1/reference/time-travel/)
-- [D1 Wrangler commands](https://developers.cloudflare.com/d1/wrangler-commands/)
-- [D1 import and export](https://developers.cloudflare.com/d1/best-practices/import-export-data/)
-
-## Proposed backup policy — pending owner approval
-
-| Layer | Proposed cadence | Proposed retention | Purpose |
+| Layer | Cadence | Retention | Implementation |
 |---|---|---|---|
-| D1 Time Travel | Continuous, managed by Cloudflare | 7 days on current plan | Fast recovery from recent mistakes |
-| Logical SQL export | Weekly, before every production migration, and after material data changes | 8 weekly copies | Independent portable backup |
-| Monthly archive | Monthly export | 12 months | Longer-term recovery |
-| Restore rehearsal | Quarterly, using a disposable D1 database | Keep the latest successful evidence | Verify that exports are usable |
+| D1 Time Travel | Continuous | 7 days | Cloudflare-managed |
+| Weekly SQL export | Sunday 02:45 UTC | 56 days (8 weeks) | GitHub Actions to private R2 |
+| Monthly archive | First Sunday of each month | 365 days | Same weekly export copied to monthly prefix |
+| Pre-migration export | Manually before each approved production migration | 365 days | Manual workflow dispatch |
+| Restore rehearsal | Quarterly | Keep latest evidence | Owner-operated disposable D1 rehearsal |
 
-**Owner decision (2026-11-25):** Cloudflare R2 is approved as the preferred primary backup destination. This is a destination decision only; no bucket, credentials, upload workflow, schedule or retention policy has been configured.
+R2 lifecycle deletion is asynchronous; Cloudflare says objects are typically removed within 24 hours after expiry. These are retention targets, not exact deletion timestamps. See https://developers.cloudflare.com/r2/buckets/object-lifecycles/.
 
-**Storage implementation (not yet configured):**
-- Primary: Cloudflare R2. Bucket naming, cost, access controls, encryption configuration and upload procedure still require implementation and verification.
-- Independent second copy: another cloud storage provider, not yet selected.
-- Synology NAS: excluded while unavailable; do not treat it as a backup destination until recovered and storage integrity is verified.
+## One-time owner setup
 
-The SQL export is first created as a file by Wrangler. A separate, reviewed upload process would then place it in R2 and, if approved, copy it to the independent provider. Wrangler's D1 export command does not itself write directly to R2.
+The workflow uses a dedicated Cloudflare API token rather than the general deployment token.
 
-No R2 bucket, credentials, upload workflow, scheduled export or external second copy has been created. The proposed schedule, retention and storage locations are not approved policy and must not be represented as implemented.
+1. In Cloudflare, create an API token scoped to the account with D1 Read and Workers R2 Storage Write. Do not grant Workers deployment, Pages, DNS or unrelated permissions.
+2. In GitHub Settings → Secrets and variables → Actions → Secrets, add:
+   - CLOUDFLARE_BACKUP_API_TOKEN: the dedicated token above.
+   - CLOUDFLARE_ACCOUNT_ID: use the existing repository secret if available; otherwise add it.
+3. Generate an age key pair on a trusted local machine:
 
-## Manual production SQL export
+       age-keygen -o vansvriksh-backup-age-identity.txt
+       age-keygen -y vansvriksh-backup-age-identity.txt
 
-Run from the repository root only after the owner explicitly approves a production export and after confirming that Wrangler is authenticated to the intended Cloudflare account.
+4. Keep the private identity file in two secure offline locations (for example, an encrypted offline drive and a password manager). Never commit it or paste it into chat.
+5. In GitHub Settings → Secrets and variables → Actions → Variables, add BACKUP_AGE_RECIPIENT containing the public age1... recipient printed by the second command.
+6. Ensure the existing GitHub Environment named production can access the backup token and account ID. The workflow is restricted to main.
 
-1. Confirm the target configuration is production:
-   - Config file: `workers/api/wrangler.toml`
-   - Environment: `production`
-   - Database name: `vansvriksh-production`
-   - Database ID must match the production D1 ID in that file.
-2. Choose a secure temporary destination outside the repository. Do not use the unavailable Synology NAS. The export must be moved to an approved encrypted backup location through a separately reviewed process.
-3. Export the remote database:
+The runner receives only the public age recipient and cannot decrypt backups. Losing the private identity means losing the ability to decrypt all backups.
 
-```sh
-pnpm exec wrangler d1 export vansvriksh-production \\
-  --remote \\
-  --env production \\
-  --config workers/api/wrangler.toml \\
-  --output /secure/temporary/path/vansvriksh-production-YYYYMMDD-HHmmss.sql
-```
+## Provision the dedicated R2 bucket
 
-4. Confirm the command completed successfully and the file exists and is non-empty.
-5. Record the UTC timestamp, database name, database ID, export result, file size and approved storage location in the backup log. Do not record credentials or put the SQL dump in Git.
-6. Protect the export as production personal data. Restrict access, encrypt storage and transfer, and verify that the backup can be read only by authorized operators.
+After this workflow is merged to main and the GitHub setup above is complete:
 
-Cloudflare documents that `wrangler d1 export --remote --output` exports the schema and data to SQL. D1 exports can be imported using `wrangler d1 execute --remote --file`. Exports can temporarily affect database availability; schedule approved manual exports during a quiet period and monitor the application.
+1. Open Actions → Production D1 Backup to R2.
+2. Select branch main, operation provision.
+3. Enter approval phrase PROVISION-VANSVRIKSH-BACKUPS and run.
+4. Confirm the bucket and all three lifecycle rules are reported. Confirm public r2.dev access is disabled and no custom domain is attached.
 
-## Recovery options
+Only vansvriksh-d1-backups-production is created. The Worker, D1 schema, photo buckets and application data are not modified.
 
-### Option A — recent accidental change: D1 Time Travel
+## Run a backup
 
-Time Travel restore overwrites the target database in place. It is a production-impacting, destructive operation.
+The scheduled workflow runs every Sunday at 02:45 UTC (08:15 IST). On the first Sunday of each month, it writes the same encrypted export to the monthly archive prefix as well.
 
-1. Declare an incident and stop or pause application writes using an approved operational procedure.
-2. Identify the desired recovery timestamp/bookmark and confirm it falls within the current seven-day retention window.
-3. Retrieve and record the current production bookmark immediately before any restore.
-4. Obtain explicit owner approval for the exact production restore target and timestamp/bookmark.
-5. Restore only after approval. Use the production environment and verify the database name and ID one final time.
-6. Preserve the `previous_bookmark` returned by the restore operation. Cloudflare documents that it can be used to undo the restore if required.
-7. Verify application health, Google sign-in, family access, membership/roles, people, relationships, biographies and representative tree rendering before reopening writes.
-8. Record the incident, chosen bookmark, operator, approval, validation results and any data loss window.
+For a manual backup, including a pre-migration backup:
 
-Example command shape only — do not execute without explicit approval:
+1. Open Actions → Production D1 Backup to R2 and select main.
+2. Choose operation backup and backup kind weekly, monthly or pre-migration.
+3. Enter approval phrase BACKUP-PRODUCTION-D1 and run.
+4. Confirm success and verify the encrypted object and manifest were read back and checksum-verified.
 
-```sh
-pnpm exec wrangler d1 time-travel restore vansvriksh-production \\
-  --env production \\
-  --config workers/api/wrangler.toml \\
-  --bookmark <approved-bookmark>
-```
+The workflow checks the production database name and ID before export. It never exports the development database. The SQL dump is encrypted before upload, and the runner removes its temporary plaintext export at the end of the job.
 
-### Option B — older recovery or portable restore: SQL export
+## Restore and recovery
 
-1. Select a known-good SQL export and verify its recorded database identity and timestamp.
-2. Create or select a disposable D1 database for rehearsal. Do not point the import at production.
-3. Import the SQL file into the disposable database using `wrangler d1 execute <scratch-database> --remote --file <backup.sql>`.
-4. Reconcile schema, table counts, memberships, roles, people, biographies, relationship integrity and representative tree rendering.
-5. If production recovery is required, prepare a separate change plan and obtain explicit owner approval before any production mutation. Prefer a reviewed restore into a new database and a separately approved cutover plan where the platform and application configuration permit it.
+### Recent accidental change: D1 Time Travel
 
-## Restore safety rules
+Time Travel restore overwrites production in place and is destructive.
 
-- Never run a Time Travel restore against production as a test.
-- Never import a backup SQL file directly into production as an exploratory action.
-- Never delete the last known-good backup while replacing or rotating backups.
-- Never store SQL dumps, exported personal data, API tokens or credentials in GitHub.
-- Keep production backup access limited to the owner and explicitly authorized operators.
-- Verify the database name and ID before every remote command; do not rely on a similar display name.
-- Record the pre-restore bookmark before a Time Travel restore so the operation can be reversed if necessary.
-- Do not run production export, restore, migration, cutover or destructive data changes without explicit owner approval.
+1. Declare an incident and pause application writes using an approved operational procedure.
+2. Identify a recovery timestamp within the seven-day Time Travel window.
+3. Retrieve and record the current production bookmark immediately before restore.
+4. Obtain explicit owner approval for the exact database and bookmark.
+5. Restore only after approval, preserving the returned previous_bookmark.
+6. Verify application health, Google sign-in, family access, memberships/roles, people, relationships, biographies and representative tree rendering before reopening writes.
+
+### Portable SQL backup: disposable D1 restore rehearsal
+
+Keep the age private identity offline. Perform this from a trusted local machine with Wrangler authenticated to the correct Cloudflare account. Never put the private key or decrypted SQL in the repository.
+
+1. Download the encrypted object and manifest from R2:
+
+       pnpm exec wrangler r2 object get vansvriksh-d1-backups-production/weekly/YYYY/MM/FILE.sql.age --remote --file backup.sql.age
+       pnpm exec wrangler r2 object get vansvriksh-d1-backups-production/weekly/YYYY/MM/FILE.sql.age.manifest.json --remote --file backup.manifest.json
+
+2. Verify the encrypted file hash against encrypted_sha256 in the manifest.
+3. Decrypt locally and verify the plaintext hash:
+
+       age --decrypt --identity vansvriksh-backup-age-identity.txt --output backup.sql backup.sql.age
+       sha256sum backup.sql
+
+4. Create a disposable D1 database in APAC with a unique name such as vansvriksh-restore-rehearsal-YYYYMMDD. Never use vansvriksh-production.
+5. Import the SQL export:
+
+       pnpm exec wrangler d1 execute vansvriksh-restore-rehearsal-YYYYMMDD --remote --file backup.sql
+
+6. Verify SQLite integrity and foreign-key consistency:
+
+       pnpm exec wrangler d1 execute vansvriksh-restore-rehearsal-YYYYMMDD --remote --command "PRAGMA integrity_check;"
+       pnpm exec wrangler d1 execute vansvriksh-restore-rehearsal-YYYYMMDD --remote --command "PRAGMA foreign_key_check;"
+       pnpm exec wrangler d1 execute vansvriksh-restore-rehearsal-YYYYMMDD --remote --command "SELECT name FROM sqlite_schema WHERE type='table' ORDER BY name;"
+
+7. Reconcile table row counts, family/person/relationship integrity, memberships and roles. Compare the restored schema against the source migration set.
+8. Delete only the disposable database after successful validation. Confirm its exact name before deletion. Never run rehearsal import or cleanup against production.
+9. Securely delete the local plaintext SQL after recording the result.
+
+### Production restore from a portable SQL backup
+
+A production restore is a separate change with separate approval. Prepare a recovery plan, confirm the exact target database ID, create and validate a new recovery database where feasible, and plan a controlled cutover. Never import a backup SQL file directly into the live production database as an exploratory action.
+
+## Safety rules
+
+- Never store plaintext SQL exports, private age identities, API tokens or family data in GitHub.
+- Keep two secure offline copies of the age private identity.
+- Keep the backup API token scoped to D1 Read and R2 Write; do not reuse the broad deployment token.
+- Never enable public r2.dev access or attach a public custom domain to the backup bucket.
+- Never delete the last known-good backup while rotating or testing.
+- Never run a Time Travel restore, production import, cutover or destructive production data change without separate explicit approval.
+- Verify the database name and ID before every remote command.
+- Record backup timestamp, object path, encrypted and plaintext checksums, export size, operator, workflow run and restore-rehearsal evidence.
 
 ## Backup log template
 
@@ -122,23 +132,24 @@ pnpm exec wrangler d1 time-travel restore vansvriksh-production \\
 |---|---|
 | Backup timestamp (UTC) | |
 | Database name and ID | |
-| Backup type (Time Travel bookmark / SQL export) | |
-| Bookmark or export filename | |
-| File size / export result | |
-| Storage location | |
-| Encryption and access check | |
-| Operator | |
+| Backup type | |
+| R2 object path | |
+| SQL and ciphertext SHA-256 | |
+| SQL / ciphertext size | |
+| Encryption | age |
+| Storage privacy check | |
+| Workflow run | |
 | Restore rehearsal date and result | |
 
-## Decisions required before marking this control complete
+## Completion checklist
 
-- [ ] Approve the proposed weekly export and monthly archive schedule.
-- [x] Owner selected Cloudflare R2 as the preferred primary backup destination (2026-11-25).
-- [ ] Create/review the R2 bucket and approve its cost, least-privilege access controls, encryption and upload procedure.
-- [ ] Select an independent second cloud provider, or explicitly defer the second copy.
-- [ ] Approve retention periods and secure deletion procedure.
-- [ ] Confirm encryption at rest and in transit for each selected storage location.
-- [ ] Decide whether to implement scheduled D1-to-R2 exports using Cloudflare Workflows, with a separately approved off-account copy.
-- [ ] Complete a SQL export and restore rehearsal against a disposable D1 database.
-- [ ] Document the named operator and incident approval path.
-- [ ] Reassess the NAS only after its hardware issue is resolved and storage integrity is verified.
+- [ ] Dedicated Cloudflare API token created with D1 Read and Workers R2 Storage Write only.
+- [ ] Age key pair generated; private identity retained offline in two secure locations.
+- [ ] GitHub Actions secret CLOUDFLARE_BACKUP_API_TOKEN configured.
+- [ ] GitHub Actions variable BACKUP_AGE_RECIPIENT configured.
+- [ ] Dedicated private R2 backup bucket provisioned.
+- [ ] Lifecycle rules verified: weekly 56 days, monthly 365 days, pre-migration 365 days.
+- [ ] First production D1 export encrypted, uploaded and read-back checksum verified.
+- [ ] First disposable D1 restore rehearsal completed and integrity/data reconciliation passed.
+- [ ] Named operator and incident approval path recorded.
+- [ ] Decide whether to add an independent second cloud copy; the current design uses R2 plus seven-day D1 Time Travel.
