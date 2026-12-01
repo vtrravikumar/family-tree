@@ -238,7 +238,7 @@ async function createInvitation() {
 
 async function revokeInvitation() {
   const timestamp = "2026-11-24T00:00:00.000Z";
-  const expires = "2026-12-01T00:00:00.000Z";
+  const expires = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
   await run(
     "INSERT INTO invitations(id,family_id,inviter_user_id,invitee_email,invite_code_hash,offered_role,status,expires_at,created_at) VALUES(?,?,?,?,?,?, 'pending',?,?)",
     ["invite-test", FAMILY_ID, OWNER_ID, "invitee@example.test", "unique-invite-hash", "viewer", expires, timestamp],
@@ -573,7 +573,7 @@ describe("identity claim review against local D1", () => {
     const sessionToken = "platform-import-test-session";
     await run(
       "INSERT INTO auth_sessions(id,user_id,token_hash,expires_at,created_at,last_seen_at) VALUES(?,?,?,?,?,?)",
-      ["platform-import-session", OWNER_ID, await tokenHash(sessionToken), "2026-12-01T00:00:00.000Z", timestamp, timestamp],
+      ["platform-import-session", OWNER_ID, await tokenHash(sessionToken), new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(), timestamp, timestamp],
     );
 
     const response = await SELF.fetch(
