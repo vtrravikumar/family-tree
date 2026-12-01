@@ -30,9 +30,9 @@ R2 lifecycle deletion is asynchronous; Cloudflare says objects are typically rem
 The workflow uses a dedicated Cloudflare API token rather than the general deployment token.
 
 1. In Cloudflare, create an API token scoped to the account with D1 Read and Workers R2 Storage Write. Do not grant Workers deployment, Pages, DNS or unrelated permissions.
-2. In GitHub Settings → Secrets and variables → Actions → Secrets, add:
+2. In GitHub Settings → Secrets and variables → Actions → Repository secrets, add:
    - CLOUDFLARE_BACKUP_API_TOKEN: the dedicated token above.
-   - CLOUDFLARE_ACCOUNT_ID: use the existing repository secret if available; otherwise add it.
+   - CLOUDFLARE_ACCOUNT_ID: use the existing repository secret if already configured; otherwise add it. Keep these as repository secrets so scheduled backups are not blocked by deployment-environment approval rules.
 3. Generate an age key pair on a trusted local machine:
 
        age-keygen -o vansvriksh-backup-age-identity.txt
@@ -40,7 +40,7 @@ The workflow uses a dedicated Cloudflare API token rather than the general deplo
 
 4. Keep the private identity file in two secure offline locations (for example, an encrypted offline drive and a password manager). Never commit it or paste it into chat.
 5. In GitHub Settings → Secrets and variables → Actions → Variables, add BACKUP_AGE_RECIPIENT containing the public age1... recipient printed by the second command.
-6. Ensure the existing GitHub Environment named production can access the backup token and account ID. The workflow is restricted to main.
+6. The workflow is restricted to main and does not use a protected deployment environment, so unattended scheduled backups can run even if production deployments require approval.
 
 The runner receives only the public age recipient and cannot decrypt backups. Losing the private identity means losing the ability to decrypt all backups.
 
@@ -145,8 +145,8 @@ A production restore is a separate change with separate approval. Prepare a reco
 
 - [ ] Dedicated Cloudflare API token created with D1 Read and Workers R2 Storage Write only.
 - [ ] Age key pair generated; private identity retained offline in two secure locations.
-- [ ] GitHub Actions secret CLOUDFLARE_BACKUP_API_TOKEN configured.
-- [ ] GitHub Actions variable BACKUP_AGE_RECIPIENT configured.
+- [ ] Repository Actions secret CLOUDFLARE_BACKUP_API_TOKEN configured.
+- [ ] Repository Actions variable BACKUP_AGE_RECIPIENT configured.
 - [ ] Dedicated private R2 backup bucket provisioned.
 - [ ] Lifecycle rules verified: weekly 56 days, monthly 365 days, pre-migration 365 days.
 - [ ] First production D1 export encrypted, uploaded and read-back checksum verified.
