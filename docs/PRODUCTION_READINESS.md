@@ -38,7 +38,7 @@ The bounded Friends & Family beta gate is complete. The remaining work below is 
 ### 1. Product scope and UAT
 - [x] Confirm the focused v1.0 scope: private family workspaces, Google sign-in, invitation-controlled membership, family roles, core tree/profile workflows and family data portability.
 - [x] Keep all families private. A verified Google account alone grants no family access; access to another family is only through an invitation and assigned role. Public family trees and public sharing are out of scope.
-- [ ] Complete the remaining M2.1 core-usability work: consistent avatar/gender/deceased presentation, a dedicated relationship editor, import preview and duplicate resolution, historical date-precision verification, and final core-workflow usability pass.
+- [ ] Complete the remaining M2.1 core-usability work: refine avatar fallbacks across lists/tree/profile views, finish consistent gender/deceased presentation, deliver a dedicated relationship editor, and complete the final core-workflow usability pass.
 - [ ] Review Friends & Family UAT feedback; resolve all release-blocking security, privacy, data-loss and data-integrity findings before v1.0.
 
 ### 2. Security and authorization
@@ -52,7 +52,8 @@ The bounded Friends & Family beta gate is complete. The remaining work below is 
 - [ ] Verify production schema constraints and indexes against the checked-in migrations and expected data model.
 - [x] Confirm a selected-family development-to-production transfer preserves people, biographies, relationships, memberships/roles and rendered tree behaviour.
 - [ ] Reconcile a representative production import/export using record counts, foreign keys, memberships, roles, relationship integrity and representative tree renderings.
-- [ ] Complete import edge-case and usability coverage: preview/validation presentation, duplicate resolution, malformed/late-row rollback behaviour and historical date precision.
+- [x] Verify backend import prevalidation and atomic D1-batch rollback for malformed late rows and forced database failures (PR #68 local-D1 integration coverage).
+- [ ] Complete the remaining import UX and edge cases: user-facing preview/validation, duplicate resolution and historical date-precision handling.
 
 ### 4. Operations and recovery
 - [x] Verify separate production Pages, Worker, D1, domains and fail-closed production API configuration.
