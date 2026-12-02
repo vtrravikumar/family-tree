@@ -435,7 +435,7 @@ input:focus, select:focus, textarea:focus {
   touch-action: pan-x pan-y;
   -webkit-overflow-scrolling: touch;
 }
-.tree-viewport svg { display: block; overflow: visible; }
+.tree-viewport svg { display: block; overflow: visible; margin-inline: auto; }
 .tree-viewport g[role="button"]:focus { outline: none; }
 .tree-viewport g[role="button"]:focus rect { stroke: var(--color-copper); stroke-width: 4; }
 .tree-person-detail {
