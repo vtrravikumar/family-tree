@@ -33,7 +33,7 @@ Anyone with a verified Google account may register for Vansvriksh. A Google sign
 - Sessions have a seven-day absolute expiry. Sign out when finished, especially on a shared device.
 - Family Owners/Admins can remove members; removal ends access to that family on subsequent requests.
 - There is no self-service account-deletion flow during this beta. Account-deletion requests are reviewed manually by the owner. Do not assume that deleting a family and deleting a Google account are the same operation.
-- Backup and disaster-recovery arrangements are not represented as a complete production-grade service for this beta.
+- Production D1 backups are encrypted and stored privately with defined retention, and a recovery rehearsal has been completed. Keep your own appropriate copy of important family records; backup restoration is an owner-operated recovery procedure, not a self-service feature.
 
 ## Support and reporting problems
 
@@ -56,7 +56,7 @@ For account-deletion requests, or help with family deletion, email **vtr.ravikum
 ## Owner release checklist — not participant instructions
 
 Before invitations are sent, the owner must:
-- [x] Owner approved this participant note as the staged beta plan on 2026-11-25; the companion privacy/lifecycle wording remains subject to Control 17 closure.
+- [x] Owner approved this participant note as the staged beta plan on 2026-11-25; the approved privacy/lifecycle wording is documented and Control 17 is closed.
 - [x] Confirmed initial cohort: close family, siblings and selected relatives; all initially Viewer-only.
 - [x] Support route approved: WhatsApp with the owner; email fallback vtr.ravikumar@gmail.com.
 - [x] Owner approved participant-facing privacy/lifecycle wording on 2026-11-26.
@@ -68,7 +68,7 @@ Before invitations are sent, the owner must:
 
 ## Privacy and lifecycle disclosure — owner approved 2026-11-26
 
-The owner approved the following participant-facing disclosures for the bounded Friends & Family beta:
+The owner approved the following participant-facing disclosures for the bounded Friends & Family beta, with the retention and backup details clarified on 2026-12-02:
 
 - Google sign-in by itself does not grant access to any family; access requires membership in that family.
 - Family information is shared with members authorized for that family. Vansvriksh is not an end-to-end encrypted private vault.
@@ -78,7 +78,8 @@ The owner approved the following participant-facing disclosures for the bounded 
 - Invitations are intended for the invited email identity, expire after seven days and should not be forwarded.
 - Family Owners/Admins can remove members; removal ends access to that family on subsequent requests.
 - Account deletion is not self-service during this beta. Requests are manually reviewed by the owner at vtr.ravikumar@gmail.com; no immediate-deletion guarantee is made.
+- Expired session and invitation records are retained for operational purposes, but cannot be used after expiry or revocation. Family and platform audit records are retained for 90 days.
+- Production D1 backups are encrypted and stored privately. Weekly backups are retained for 56 days; monthly and pre-migration backups are retained for 365 days. Recovery is owner-operated, not self-service.
 - Important family records should not be kept only in Vansvriksh. Participants should retain their own appropriate copies.
-- Backup and disaster-recovery arrangements are not represented as a complete production-grade service for this beta.
 
-The owner confirmed on 2026-11-30 that registration may remain open to any verified Google account. Family participation remains invitation-controlled per family; registration does not grant family access. The first production scheduled cleanup execution was observed on 2026-11-30 at 07:47:41 IST and completed with outcome `ok`. Control 17 is closed; the owner-approved staged invitation plan may proceed manually and gradually.
+The owner confirmed on 2026-11-30 that registration may remain open to any verified Google account. Family participation remains invitation-controlled per family; registration does not grant family access. The first production scheduled cleanup execution was observed on 2026-11-30 at 07:47:41 IST and completed with outcome `ok`. The owner confirmed on 2026-12-02 that both family and platform audit records have 90-day retention, while expired session and invitation rows are retained but unusable. Control 17 is closed; the owner-approved staged invitation plan may proceed manually and gradually.

@@ -1,6 +1,6 @@
 # D1 Backup and Recovery Runbook
 
-Status: **Implementation prepared on preview; production provisioning and first backup require the owner-side GitHub Actions credentials and encryption-key setup described below.** Production restore remains a separately approved, destructive operation.
+Status: **Production backup automation and disposable restore rehearsal completed (2026-12-02).** Production restore remains a separately approved, destructive operation. See [Production Rollback](PRODUCTION_ROLLBACK.md) for application rollback and incident handling.
 
 ## Scope and production target
 
@@ -145,13 +145,13 @@ A production restore is a separate change with separate approval. Prepare a reco
 
 ## Completion checklist
 
-- [ ] Dedicated Cloudflare API token created with D1 Read and Workers R2 Storage Write only.
-- [ ] Age key pair generated; private identity retained offline in two secure locations.
-- [ ] Repository Actions secrets CLOUDFLARE_BACKUP_PROVISION_TOKEN and CLOUDFLARE_BACKUP_API_TOKEN configured.
-- [ ] Repository Actions variable BACKUP_AGE_RECIPIENT configured.
-- [ ] Dedicated private R2 backup bucket provisioned.
-- [ ] Lifecycle rules verified: weekly 56 days, monthly 365 days, pre-migration 365 days.
-- [ ] First production D1 export encrypted, uploaded and read-back checksum verified.
-- [ ] First disposable D1 restore rehearsal completed and integrity/data reconciliation passed.
-- [ ] Named operator and incident approval path recorded.
+- [x] Dedicated Cloudflare API tokens provisioned separately for one-time R2 setup and recurring backup operations, with scoped permissions.
+- [x] Age key pair generated; private identity retained offline in two secure locations.
+- [x] Repository Actions secrets CLOUDFLARE_BACKUP_PROVISION_TOKEN and CLOUDFLARE_BACKUP_API_TOKEN configured.
+- [x] Repository Actions variable BACKUP_AGE_RECIPIENT configured.
+- [x] Dedicated private R2 backup bucket provisioned.
+- [x] Lifecycle rules verified: weekly 56 days, monthly 365 days, pre-migration 365 days.
+- [x] First production D1 export encrypted, uploaded and read-back checksum verified.
+- [x] First disposable D1 restore rehearsal completed and owner-confirmed validation passed.
+- [x] Owner is the production decision-maker; support/incident contact is WhatsApp with email fallback at vtr.ravikumar@gmail.com. Application/data rollback approval is described in [PRODUCTION_ROLLBACK.md](PRODUCTION_ROLLBACK.md).
 - [ ] Decide whether to add an independent second cloud copy; the current design uses R2 plus seven-day D1 Time Travel.

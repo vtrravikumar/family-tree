@@ -4,25 +4,21 @@ Vansvriksh production web and API are deployed for controlled friends-and-family
 
 ## Current state
 
-Status checked 2026-11-25.
+Status checked 2026-12-02. This document is the authoritative checklist for formal v1.0 production readiness. It is deliberately separate from the Friends & Family beta score.
 
-- Google sign-in, family membership, Owner/Admin/Editor/Viewer roles, identity claims and platform Super Admin are implemented.
-- Production API is deployed at `https://api.vansvriksh.vtrrk.in`, bound to the separate `vansvriksh-production` D1 database. The owner verified the health response reports `environment: production` and `database: connected`.
-- Production web is deployed as the separate Cloudflare Pages project `vansvriksh-web-production`; `vansvriksh.vtrrk.in` is attached to it. The Pages production branch is `production`, and the build uses the production API URL. Google sign-in and the shared sample family were confirmed by the owner.
-- Development remains separate: `dev.vansvriksh.vtrrk.in` uses the dev Pages project and `api-dev.vansvriksh.vtrrk.in` uses the dev Worker/database.
-- All ten D1 migrations, `0001`–`0010`, have been applied to the new production database. The shared fictional sample is available there. On 2026-11-23, Wrangler returned a current Time Travel bookmark for production D1. The owner confirmed the account is on Workers Free, which provides 7-day D1 Time Travel retention. A separate APAC scratch D1 restore drill successfully restored a test row from `after-restore` to `before-restore`; production data was untouched, and the temporary database was deleted after verification. The owner has confirmed family creation and workbook export/import work in production. The owner has also completed a development-to-production family transfer and confirmed that the imported family works as desired.
-- PR #46 made the preview banner follow the configured API host and deployed successfully to production. PR #47 was merged to `main`.
-- M3.3 was merged in PR #41. The Worker unit suite has since grown beyond the original 54-test baseline and now covers the principal role boundaries, invitation state transitions, identity-claim races, write-time authorization, relationship integrity, import validation and platform-admin paths. PRs #59–#70 and #73 are merged to `main`; PR #50's cross-family relationship/member-ID regressions remain part of the test evidence. The owner confirmed functional role and invitation flows. Exhaustive live sensitive-route authorization, broader cross-family tampering and identity-claim edge-case acceptance remain separate readiness items. PR #54 is merged to `main` and adds GitHub validation for production-branch changes; confirm the workflow exists on `production` for PRs targeting that branch.
-- A read-only development D1 inventory on 2026-11-22 found three private family records; two share the same display name. Any future migration must identify families by stable ID and verify owner/membership, not rely on names alone.
-- Initial friends-and-family beta data plan: start with a clean production D1 database and leave development data in development. Users can export a selected family from development and import it into a private production family. No bulk development-to-production migration is planned.
-- Current checklist progress: 15 of 27 items complete (56%). This is the completion of tracked readiness actions, not a claim that every production risk is closed. The owner has confirmed the selected-family development-to-production transfer and its resulting data/tree behavior.
-- Production web and API are live for controlled verification. A formal `v1.0` release is not yet approved or tagged. Backup access controls and operating procedure, deeper authorization and identity-claim edge-case checks, import/export verification, operational alerts, privacy/session/audit retention decisions and rollback documentation remain open. The owner-confirmed role and invitation flows are recorded as tested.
-- PR #49 was merged to `production` as commit `61fcb1b`. It adds a branch-specific build guard requiring an HTTPS `VITE_API_URL` and rejecting the development API host. GitHub typecheck, tests and build passed, and the owner confirmed the Cloudflare Pages production deployment is green.
-- PR #51 makes family creation available to accounts viewing only the shared sample while preserving the sample's read-only role. PR #53 preserves biographies through workbook export/import and adds API regression coverage. Both merged to `production`; the owner has confirmed family creation and workbook export/import work in production. The owner has since confirmed a selected development-family transfer into production works as desired. The earlier PR #52 was closed as superseded.
+- **Beta gate:** all 20 evidence controls are complete (100/100 overall); the bounded beta gate is 95/95 (100%) because Control 14 is a production-backlog control and is excluded from that denominator. The encrypted backup/recovery work in Control 14 is now complete as well. See [BETA_READINESS_TRACKER.md](BETA_READINESS_TRACKER.md).
+- **Production environment:** the web app and API are deployed on separate production Cloudflare resources and domains. The production Worker uses the separate vansvriksh-production D1 database. Development remains isolated on its own Pages project, Worker, D1 database and domains. Production health, Google sign-in and the shared sample family have been owner-verified.
+- **Database baseline:** production migrations 0001–0010 are applied. The portrait migrations 0011 and 0012 are not applied; portrait/photo upload is explicitly deferred and is not part of the focused v1.0 scope.
+- **Authorization and integrity:** the role, invitation, identity-claim, relationship, family deletion and workbook-import hardening series is merged with automated unit and local-D1 integration coverage. The bounded beta tracker accepts this evidence under the agreed automated-test-first approach. A final v1.0 review and production data reconciliation remain release tasks; do not reopen completed beta controls as duplicate pre-UAT blockers.
+- **Production edge and monitoring:** production TLS, health/D1 connectivity, CORS allow/deny behaviour, no-store/nosniff headers, cookie/error source review, deployed invocation-log review and actionable failure-alert delivery have completion evidence in the beta tracker.
+- **Privacy and lifecycle:** owner-approved policy is seven-day session and invitation validity; expired session and expired/revoked invitation rows are retained but unusable; family and platform audit records are retained for 90 days; account deletion is manual and owner-reviewed. Encrypted backup retention is weekly 56 days and monthly/pre-migration 365 days. See [SECURITY.md](SECURITY.md).
+- **Backup and recovery:** production-only age-encrypted D1 exports are uploaded to the private vansvriksh-d1-backups-production R2 bucket, with checksum-verified read-back and lifecycle retention. The first export succeeded on 2026-12-02; the owner completed local decryption and import/validation in a disposable D1 database. Production D1 was not restored or modified. Continue observing scheduled runs and periodically rehearse disposable recovery.
+- **Rollback:** [PRODUCTION_ROLLBACK.md](PRODUCTION_ROLLBACK.md) documents coordinated Pages/Worker rollback and the separate approval path for D1 recovery. Owner review and any approved controlled rehearsal remain pending. Documentation is not evidence that rollback has been rehearsed.
+- **Release status:** production is live for controlled use, but formal v1.0 has not been approved, tagged or announced. No aggregate v1.0 percentage is published because a weighted denominator has not been agreed; the checklist below is the source of truth.
 
-## Portrait feature production release candidate — 2026-11-26
+## Deferred portrait feature — explicitly outside v1.0 scope (reference only) — 2026-11-26
 
-PR #134 is the release candidate for private person portraits and the associated family-tree/profile UI integration.
+PR #134 contains a candidate implementation for private person portraits and the associated family-tree/profile UI integration. The roadmap explicitly defers photo upload/media management; this candidate is not a v1.0 release blocker and must not be promoted or migrated as part of v1.0 without a separate scope decision.
 
 - A full `production...main` comparison found 22 commits ahead on `main` and two production-only merge commits (PRs #116 and #120). The reverse comparison has no production-only file changes. The actual content delta is 16 files covering portrait storage/API, UI integration, production environment configuration, CI/deployment safeguards and related documentation. Earlier beta-readiness and Viewer-only work is already represented in the production tree; no separate replay of unrelated development features is required.
 - Development R2 bucket `vansvriksh-person-photos-dev` and production R2 bucket `vansvriksh-person-photos-production` both exist. Production bucket creation was observed by Wrangler on 2026-11-26 at 07:44:40 UTC.
@@ -33,79 +29,57 @@ PR #134 is the release candidate for private person portraits and the associated
 - Development Worker deployment completed with the separate dev D1/R2 bindings. The development API fallback hostname was corrected to `api-dev.vansvriksh.vtrrk.in` in App, FamilyTree and PersonPhotoManager.
 - A guarded manual production Worker workflow is prepared. It requires explicit `DEPLOY-PORTRAITS` authorization, checks that only migrations 0011 and 0012 are pending, applies those migrations, deploys the production Worker and verifies production API health.
 - **Still outstanding:** production D1 migration and Worker deployment, frontend promotion through the `production` branch, and authenticated production acceptance of upload/read/replace/delete, Viewer denial and deceased-profile immutability. Remove any controlled test portrait after acceptance.
-- This portrait release is separate from the Friends & Family beta score above. The existing production backup automation deferral remains unchanged.
+- This portrait release is separate from the Friends & Family beta score above. The production backup automation is complete; the portrait release acceptance items remain outstanding.
 
-## Release stages
+## Authoritative v1.0 production-readiness checklist
 
-The production URL and API are live, but Friends & Family invitations should wait until the safety gate below is complete. The detailed checkboxes remain the source of truth. The last recorded production-readiness count is 15/27 (56%); it is separate from the beta tracker score and has not been recalculated in this documentation refresh.
+The bounded Friends & Family beta gate is complete. The remaining work below is the focused v1.0 release gate. This checklist intentionally has no percentage: unlike the beta tracker, no approved weighted denominator exists for v1.0, and a simple count would imply that all tasks carry equal risk.
 
-### Before Friends & Family beta
+### 1. Product scope and UAT
+- [x] Confirm the focused v1.0 scope: private family workspaces, Google sign-in, invitation-controlled membership, family roles, core tree/profile workflows and family data portability.
+- [x] Keep all families private. A verified Google account alone grants no family access; access to another family is only through an invitation and assigned role. Public family trees and public sharing are out of scope.
+- [ ] Complete the remaining M2.1 core-usability work: refine avatar fallbacks across lists/tree/profile views, finish consistent gender/deceased presentation, deliver a dedicated relationship editor, and complete the final core-workflow usability pass.
+- [ ] Review Friends & Family UAT feedback; resolve all release-blocking security, privacy, data-loss and data-integrity findings before v1.0.
 
-- Remove the production build's development API fallback and make missing production configuration fail closed. The branch-specific guard is merged in PR #49, and the owner confirmed the Cloudflare Pages production deployment is green. The source fallback remains for development and preview builds.
-- [x] Protect data: Workers Free D1 Time Travel retention is 7 days; a disposable APAC D1 restore rehearsal passed, and the scratch database was deleted.
-- [x] Owner-confirmed role and invitation flows have been tested successfully.
-- Run deeper positive and negative authorization checks for every sensitive route, identity claims and cross-family data isolation.
-- [x] Confirm family creation and workbook export/import are usable in production.
-- [x] Owner-confirmed selected-family development-to-production transfer: people, biographies, relationships, memberships/roles and rendered family tree work as desired.
-- Verify CORS, cookies, TLS, security headers and safe logging; enable basic actionable alerts.
-- Decide and document beta privacy/session/invitation/audit retention, support contact and rollback steps.
+### 2. Security and authorization
+- [x] Complete the bounded-beta authorization evidence standard: route inventory, role-boundary and write-time authorization regressions, identity-claim race/uniqueness/self-review coverage, and cross-family resource-ID negative tests are recorded in the beta tracker.
+- [ ] Perform the final v1.0 security review against the current route inventory and permission matrix, including audit-event coverage and any new routes added since the automated evidence was last reviewed.
+- [x] Verify production edge safeguards and deployed invocation logging: TLS, health/D1 response, CORS allow/deny, security headers, cookie/error source review and the sampled production invocation-log review are recorded complete.
+- [x] Approve and document session, invitation, account-deletion and audit-retention policy. Do not add self-service account deletion, revoke-all-sessions or physical deletion of expired session/invitation rows without a separate product and policy decision.
 
-### During Friends & Family beta
+### 3. Production data and portability
+- [x] Apply and verify the current production schema baseline through migrations 0001–0010.
+- [ ] Verify production schema constraints and indexes against the checked-in migrations and expected data model.
+- [x] Confirm a selected-family development-to-production transfer preserves people, biographies, relationships, memberships/roles and rendered tree behaviour.
+- [ ] Reconcile a representative production import/export using record counts, foreign keys, memberships, roles, relationship integrity and representative tree renderings.
+- [x] Verify backend import prevalidation and atomic D1-batch rollback for malformed late rows and forced database failures (PR #68 local-D1 integration coverage).
+- [ ] Complete the remaining import UX and edge cases: user-facing preview/validation, duplicate resolution and historical date-precision handling.
 
-- Invite a small, known group; keep production and development data separate.
-- Ask users to exercise the sample and selected-family import/export flows; do not bulk-copy development data.
-- Monitor failures and feedback, prioritize data-loss, privacy and access-control issues, and tune rate limits from observed traffic.
+### 4. Operations and recovery
+- [x] Verify separate production Pages, Worker, D1, domains and fail-closed production API configuration.
+- [x] Verify production edge checks and actionable monitoring/alert delivery; continue normal operational monitoring.
+- [x] Deploy encrypted production D1 backup automation, private R2 storage, checksum-verified read-back, lifecycle retention and a successful disposable-D1 recovery rehearsal.
+- [ ] Observe at least one scheduled weekly backup run (the first successful export was manually triggered); investigate and remediate any missed or failed scheduled run.
+- [x] Document the production application rollback and D1 recovery decision boundaries in [PRODUCTION_ROLLBACK.md](PRODUCTION_ROLLBACK.md).
+- [ ] Complete owner review of the rollback runbook. Conduct a controlled application rollback rehearsal only if separately approved and planned; no production D1 restore is implied or authorized by this checklist.
 
-### Before full v1.0 production readiness
+### 5. Release and approval
+- [ ] Prepare and publish v1.0 release notes, including scope, known limitations, data handling and recovery expectations.
+- [ ] Run the final production smoke/acceptance pass after the intended release candidate is deployed: sign-in, family access/invitations, role boundaries, tree/profile workflows, import/export, API health, monitoring and backup status.
+- [ ] Obtain explicit owner go/no-go approval for v1.0.
+- [ ] Create the v1.0 release/tag only after the approved candidate is deployed and the above required evidence is closed.
 
-- Finish extended authorization, identity-claim race/uniqueness, audit coverage and role-matrix testing.
-- Complete account/session lifecycle and retention cleanup decisions and implementation.
-- Finish import preview, validation, duplicate handling and historical date edge-case work.
-- Close monitoring, backup/restore, release notes, rollback and formal approval gates.
+### Explicitly deferred from v1.0
+- Private person photo upload/portrait management and migrations 0011–0012.
+- Full-tree and selected-branch presentation exports.
+- Independently managed family branches and advanced collaboration.
+- Public family trees or public share links.
 
-## Remaining beta and v1.0 readiness
+The beta score is not a substitute for these v1.0 gates. Production deployment, a successful backup, or a 100% beta score does not independently authorize a v1.0 release.
 
-### Product and authorization
+## Historical readiness notes
 
-- [x] Implement and deploy the shared fictional sample family to development with Viewer-only access, server-enforced read-only behavior, personal remove/dismissal, and export/import into a private family. The same fictional sample is now available in the clean production database through migration 0010.
-- [x] Owner-confirmed functional role and invitation flows have been tested successfully.
-- [ ] Complete exhaustive Owner/Admin/Editor/Viewer authorization tests for every sensitive API route. The current Worker unit suite covers principal route boundaries and write-time guards, including cross-family relationship/member-ID tampering regressions; local mocks do not exercise every route against the intended beta environment.
-- [ ] Verify remaining security edge cases against the intended beta environment: family/person/relationship/invitation/claim ID tampering, pending identity-claim requester visibility and self-review denial, invitation email mismatch, expiry/revocation and single-use acceptance. Local unit and D1 integration tests now cover important race and rollback cases, but are not live acceptance.
-- [x] Implement Platform Super Admin import/export APIs that require a reason, target one family, and record a platform audit event. The Super Admin download format is JSON; no import preview or validation stage exists yet.
-- [x] Require explicit `SUPER_ADMIN_EMAIL` configuration before bootstrapping the platform role; configure it separately in each intended environment.
-- [x] Provide an audited, server-authorized Platform Super Admin family export. Hiding the browser workbook export button for Editor/Viewer is a usability guard because all family members can read family data through the API.
-- [x] Add fixed-window rate limits for Google sign-in and invitation creation/acceptance. Review thresholds against development traffic before production.
-- [ ] Approve invitation, account deletion, session revocation, privacy retention and audit-log retention policies. Source review found seven-day sessions and invitations, current-session-only logout, no account-deletion or revoke-all-sessions flow, and no cleanup/retention policy for expired sessions, invitations or audit logs; details are in [SECURITY.md](SECURITY.md).
-- [ ] Confirm API errors and operational logs never expose session tokens, invitation codes or family data unnecessarily. Current Worker source returns generic internal errors and has no explicit application console logging; verify deployed Worker/platform logs and any platform-level telemetry before launch.
-
-### Operations and environments
-
-- [x] Complete and verify the production Wrangler environment.
-- [x] Deploy and verify the separate production Pages project `vansvriksh-web-production`; attach `vansvriksh.vtrrk.in` to it while keeping the dev hostname on the dev project. Production Worker `family-tree-api-production` uses the separate production D1, `APP_ENV=production`, configured Super Admin identity and production origin; `api.vansvriksh.vtrrk.in` is active and its health response reports the production environment and connected database.
-- [x] Remove development-only configuration and credentials from every production deployment path; verify that missing production configuration fails closed. PR #49 adds the production build guard, and the owner confirmed the production Pages deployment is green. The development fallback remains available for development and preview builds.
-- [x] Set and verify `VITE_API_URL` separately for development and production Pages deployments: development uses `https://api-dev.vansvriksh.vtrrk.in`; production uses `https://api.vansvriksh.vtrrk.in`. The owner confirmed successful production Google sign-in.
-- [ ] Finish verifying production origin allowlist, cookie behavior, TLS, security headers, CORS preflight and health monitoring. The production health endpoint, domain/SSL, database connection and Google sign-in have been confirmed; preflight, headers and ongoing monitoring still need evidence.
-- [ ] Approve and operationalize D1 backup frequency, destination, retention and access controls, then complete the owner-approved SQL export and disposable restore rehearsal. PR #58 added `docs/BACKUP_RECOVERY.md`; it is a runbook, not configured automatic backup infrastructure.
-- [ ] Add actionable error reporting and operational alerts without logging personal data or credentials.
-
-### Data migration and launch
-
-- [x] Choose a clean production database for the initial beta; keep development data in development and support user-selected transfer through family export/import.
-- [x] Apply all ten migrations (`0001`–`0010`) to the clean production D1 database; the owner confirmed each migration completed.
-- [ ] Verify production schema constraints and indexes against the expected schema.
-- [x] Verify production D1 recovery readiness: a current production Time Travel bookmark was returned, and a disposable APAC D1 restore rehearsal recovered the probe row from `after-restore` to `before-restore`. No live production restore was run.
-- [x] Verify a development family can be exported and imported into a fresh production family with people, biographies, relationships, memberships/roles and tree behavior intact; the owner completed this transfer and confirmed it works as desired.
-- [ ] Reconcile the sample and test import in production for record counts, foreign keys, memberships, roles, relationship integrity and representative tree renderings.
-- [ ] Run end-to-end acceptance with the three intended test users and their assigned roles.
-- [x] PR #54 was merged to `main` on 2026-11-23 and the owner confirmed its Cloudflare Pages deployment. For subsequent security/documentation work, PRs #59–#70 and #73–#76 have merged to `main`; PRs #75 and #76 each passed validation and applicable Workers/Pages checks (the development deployment workflow was skipped by configuration). This evidence is not a substitute for the production-branch workflow check or live beta acceptance.
-- [ ] Complete and publish the v1.0 release notes.
-- [ ] Review and document a production rollback plan.
-- [ ] Obtain explicit approval for a formal v1.0 release.
-
-## Release gate
-
-The production service is live for controlled verification. A formal v1.0 release remains blocked until the remaining required items above have evidence, the migration and restore rehearsal succeed, release notes and rollback guidance are complete, and the owner explicitly approves the release.
-
+The dated entries below preserve the evidence trail and decisions made during beta preparation. Their old counts, checklists and statements of pending work are historical snapshots, not current blockers. The current state and authoritative v1.0 checklist above supersede them.
 
 ## Friends & Family beta update — 2026-11-25
 
@@ -113,7 +87,7 @@ The separate evidence-based beta tracker records 65.0/100 as of 2026-11-25. This
 
 - PRs #59–#70 and #73 are merged to `main`. They cover identity-claim review/unlink/create, member roster and role authorization, invitation creation/revocation, person profile/lifecycle/create, relationship mutations, family deletion and transactional workbook import.
 - These merged changes include local-D1 integration tests for key write paths, race handling, uniqueness constraints and import rollback. PR #68 applies prevalidated people, relationships and audit records in one authorized D1 batch. Passing CI and local D1 tests establish repository evidence, not production promotion or live role-matrix acceptance.
-- PR #58 is merged and adds `docs/BACKUP_RECOVERY.md`. It is an operating runbook; backup destination, schedule, retention and access controls remain pending owner approval. No production SQL export or restore has been performed.
+- PR #58 added `docs/BACKUP_RECOVERY.md`. Backup destination, schedule, retention and access controls were subsequently approved and implemented through PR #209; the first encrypted export and disposable restore rehearsal are recorded below.
 - PR #71 (route-authorization findings), #72 (beta acceptance checklist), #75 (beta readiness evidence refresh) and #76 (route authorization audit refresh) are merged to `main`.
 - The refreshed route audit inventories current Worker routes and test evidence. It keeps exhaustive live role/family-isolation tests, deployed import/export reconciliation, edge-security evidence, monitoring/alerts, privacy/retention, support/rollback and explicit go/no-go outstanding.
 
@@ -123,3 +97,35 @@ The separate evidence-based beta tracker records 65.0/100 as of 2026-11-25. This
 - On 2026-11-25, the owner completed development UI smoke checks for Owner, Admin, Editor and Viewer: Owner member/invitation management, Admin roster/invitation access with protected Owner/self controls, Editor role transition/access, and Viewer read-only viewing. This is development-only UI evidence; it does not close the direct API authorization matrix or production acceptance items. The detailed evidence and limitations are recorded in `docs/BETA_ACCEPTANCE_CHECKLIST.md` and `docs/BETA_READINESS_TRACKER.md`.
 
 No production deployment, production D1 export/restore/migration, secrets change or production-branch update was performed as part of these documentation changes. Production promotion and opening the beta require separate explicit owner approval.
+
+
+## Production D1 backup status — 2026-12-02
+
+The production D1 backup automation is implemented and operational. PR #209 is merged to `main` (merge commit `908cf62058e79f5208502efdb37c2c841deb8498`). The workflow is production-only and requires explicit confirmation phrases for provisioning and manual backup operations.
+
+- Dedicated private R2 bucket: `vansvriksh-d1-backups-production`; public access was verified disabled and no custom domain was configured during provisioning.
+- Lifecycle retention configured by the provisioning workflow: weekly backups 56 days, monthly backups 365 days, and pre-migration backups 365 days.
+- Separate Cloudflare credentials are configured for one-time provisioning and recurring backup operations. The recurring token has D1 Edit and Workers R2 Storage Read/Edit permissions; the provision token remains separate.
+- Age public recipient is stored as the GitHub Actions variable `BACKUP_AGE_RECIPIENT`; the owner retains the private identity in two secure copies outside GitHub.
+- First weekly production export succeeded in workflow run #3 on 2026-12-02. The SQL export was age-encrypted, the encrypted object and JSON manifest were uploaded, both were read back and checksum-verified, and the runner's plaintext export was removed.
+- The scheduled weekly workflow is configured for Sunday 02:45 UTC (08:15 IST). The first successful backup was manually triggered; continue observing scheduled runs as routine operations.
+- **Superseded by the recovery validation section below:** the owner subsequently confirmed successful local decryption and disposable-D1 import/validation. No production restore has been attempted or authorized.
+
+The backup-generation, storage and disposable restore rehearsal are complete; Control 14 is closed as recorded below. The previously recorded 15/27 production-readiness action count has not been recalculated in this update; this evidence update does not imply formal v1.0 approval.
+
+
+## Production D1 backup and recovery validation — 2026-12-02
+
+The owner confirmed that the local recovery rehearsal completed successfully after the first encrypted production D1 backup was stored in R2. The owner reports that the encrypted backup was downloaded and decrypted locally using the offline age identity, and that the SQL was imported into a disposable D1 database and validated successfully. Production D1 was not used as a restore target and was not modified by this rehearsal.
+
+Control 14 backup/recovery evidence is now complete: the production backup workflow, private R2 storage, lifecycle retention, age encryption, first successful weekly export, read-back checksum verification, local decryption and disposable D1 restore have all been completed. Retain the offline age private identity securely and periodically test recovery; any production restore remains a separate operation requiring explicit approval.
+
+
+## Privacy and data lifecycle policy — 2026-12-02
+
+The owner confirmed the remaining retention choices on 2026-12-02. The 90-day D1 application audit retention applies to both family and platform audit records. Expired session rows and expired/revoked invitation rows are retained for operational purposes, while seven-day expiry/revocation continues to make them unusable. Account deletion remains a manual, owner-reviewed process; no self-service account-deletion or revoke-all-sessions feature is claimed. Encrypted production D1 backups use private R2 lifecycle retention (weekly 56 days; monthly and pre-migration 365 days), and the owner has completed a local decryption and disposable-D1 recovery rehearsal. These are policy/documentation updates; they do not perform a production data deletion, restore or schema change.
+
+
+## Production rollback runbook — 2026-12-02
+
+Added [PRODUCTION_ROLLBACK.md](PRODUCTION_ROLLBACK.md). It records production Pages, Worker, D1 and R2 resources; incident severity/notification; the owner-approved operator boundary; coordinated frontend/API rollback; post-rollback smoke checks; and the separate approval path for Time Travel or portable SQL data recovery. The runbook is documentation, not evidence of a live rollback rehearsal. No production deployment, database, data, secret or Cloudflare resource was changed. Owner review and any controlled rehearsal remain pending.
