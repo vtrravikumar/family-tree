@@ -1,7 +1,7 @@
 # Friends & Family Beta Readiness Tracker
 
 **Baseline date:** 2026-11-24  
-**Latest evidence update:** 2026-11-30 (production scheduled cleanup execution verified; open Google registration policy confirmed by owner)  
+**Latest evidence update:** 2026-12-02 (encrypted production D1 backup and disposable restore rehearsal verified; privacy retention policy clarified)  
 **Scope:** The minimum safe, bounded Friends & Family beta — not full v1.0.  
 **Scoring:** 20 evidence-based controls, each worth 5 points. Complete = 5; partial = 2.5; not evidenced = 0. The score is earned points divided by 100. Automated unit and local-D1 integration tests, source review and green CI are accepted evidence for implementation/security controls when they exercise the relevant behaviour; a live production-like test is not automatically required before a bounded Friends & Family UAT.
 
@@ -9,20 +9,19 @@
 
 | Measure | Result |
 |---|---:|
-| Evidence score (all controls, including production backlog) | **97.5 / 100 (97.5%)** |
-| Beta-gate readiness (production-backlog work excluded) | **95 / 95 (100%)** |
+| Evidence score (all 20 controls) | **100 / 100 (100%)** |
+| Beta-gate readiness (19 controls; Control 14 excluded from beta gate) | **95 / 95 (100%)** |
 | Remaining beta-gate points | **0 points** |
-| Production-backlog points (not a beta blocker) | **2.5 points** |
-| Remaining overall evidence points | **2.5 points** |
+| Production-backlog control 14 | **Complete — 5 / 5** |
+| Remaining overall evidence points | **0 points** |
 | Beta gate status | **Complete — bounded Friends & Family beta-ready** |
-| Scope note | Backup/recovery remains a production backlog item and is excluded from the beta-gate denominator; this does not mark it complete. |
 
 This is a deliberately separate score from v1.0 completion. Deferred features such as photo upload, full-tree presentation export and advanced collaboration do not reduce beta readiness.
 
-## Latest engineering evidence — 2026-11-25
+## Latest engineering evidence — through 2026-12-02
 
 - PR #110 merged on 2026-11-25. It records the approved account- and family-deletion request route (**vtr.ravikumar@gmail.com**), documents the existing Owner-only, explicit-confirmation in-app family deletion API, and distinguishes account deletion from family deletion. Validation, Cloudflare Pages dev and production, and Workers production checks succeeded; development deployment was skipped as expected. Merge commit: `9facfedbd6b53135f02fc24369dc696516938a86`.
-- The privacy/support document now has source-verified session/logout, invitation, member-removal and family-deletion implementation facts; the owner-approved email route for account/family deletion and support; and incident/rollback instructions. The owner approved a manual owner-reviewed account-deletion process and 90-day D1 application audit retention; scheduled cleanup deployment and execution evidence have now been verified; participant-facing wording is approved. Control 17 is closed at 5/5.
+- The privacy/support document has source-verified session/logout, invitation, member-removal and family-deletion facts; the owner-approved account-deletion process and support route; and incident/rollback instructions. Control 17 remains complete; the 2026-12-02 clarification now explicitly applies 90-day audit retention to both family and platform records and retains expired session/invitation rows.
 
 - PR #107 production edge verification workflow was manually run on `main` on 2026-11-25; [workflow run 45601381941](https://github.com/vtrravikumar/family-tree/actions/runs/45601381941) succeeded. From a GitHub-hosted runner, TLS certificate validation, production API health (HTTP 200, production environment, D1 connected), `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, allowed-origin credentialed CORS preflight, absence of CORS permission for an unapproved origin, and server-side rejection of an unapproved-origin POST (HTTP 403, `origin_not_allowed`) all passed. The run used no authenticated session, family data, secrets or production writes. This closes the live TLS/CORS/health/header portion of control 15; deployed production invocation review is now complete as recorded below, closing control 15 at 5/5.
 
@@ -42,11 +41,11 @@ The authorization and data-integrity hardening series is now merged to `main`:
 - PR #69: family deletion rechecks Owner authority inside the delete statement.
 - PR #70: identity-claim creation/direct linking rechecks membership, person scope and Owner authority in the write.
 - PR #73: person creation rechecks role and family/person constraints in the write and gates the audit record on success.
-- PR #58: D1 backup/recovery runbook merged; operational backup schedule, destination, retention and access decisions remain pending owner approval.
+- PR #58: D1 backup/recovery runbook merged; its previously pending operational decisions were subsequently approved and implemented through PR #209.
 - PR #83: corrected Admin role display in the member roster; development deployment was owner-verified.
 - 2026-11-25 development UI acceptance: Owner, Admin, Editor and Viewer role display/transition checks were owner-confirmed. Admin protected controls and Viewer read-only behavior were observed. This is UI smoke-test evidence only; the full action/API matrix and production acceptance remain open.
 
-The merged changes have passing validation and applicable Workers/Pages checks. They are merged to `main`; this does not by itself prove production promotion. The beta score is 85/100: controls 10–12, 16 and 19 are now complete based on source review, automated unit/local-D1 evidence and a verified monitoring alert path. Live production-like role replay is intentionally deferred to Friends & Family UAT and is not treated as a pre-UAT gate.
+The dated engineering notes above are historical evidence. The current scored checklist below is authoritative: all 20 controls are complete at 5/5 each. Controls 10–12 rely on the agreed automated-test-first evidence standard; live-user findings remain part of Friends & Family UAT and do not retroactively become pre-UAT blockers.
 
 ## Scored evidence checklist
 
@@ -65,52 +64,40 @@ The merged changes have passing validation and applicable Workers/Pages checks. 
 | 11 | Identity-claim security: pending state, self-review, uniqueness and race handling | Complete | 5 | Automated unit and local-D1 integration coverage exercises claim creation, requester scoping, Owner/Admin review, self-review denial, stale pending state, competing approve/reject actions, uniqueness conflicts, atomic unlink and audit gating. Live observations during UAT are welcome but are not a prerequisite to inviting the bounded test group. |
 | 12 | Cross-family/resource-ID tampering negative tests | Complete | 5 | Local-D1 integration test `rejects foreign-family resource IDs across member, invitation, identity, person and relationship mutations` exercises foreign resource IDs and verifies denials, unchanged foreign records and no foreign audit writes. Existing tests also cover foreign family/person substitutions. Live production-like replay is deferred to UAT feedback rather than treated as a pre-UAT gate. |
 | 13 | Local D1 integration test capability and CI execution | Complete | 5 | PR #59 added real local D1/SQLite integration tests; PR #62's latest CI run is green. Green CI is not equivalent to merged code or production deployment. |
-| 14 | Backup/recovery operating procedure, access and retention | **Production backlog — not a beta blocker** | 2.5 | PR #58 runbook is retained. Existing disposable D1 restore rehearsal and production Time Travel bookmark are recorded. Remaining work (independent SQL export, storage, access, schedule, retention and restore rehearsal) is deferred to production readiness and is excluded from the beta go/no-go score. No production backup operation is authorized by this deferral. |
-| 15 | Production edge/security verification: CORS, cookies, TLS, headers, safe errors/logging | Complete | 5 | PR #107 [workflow run 45601381941](https://github.com/vtrravikumar/family-tree/actions/runs/45601381941) passed live production TLS validation, health/D1 response, no-store/nosniff headers, allowed credentialed CORS preflight, denied-origin no-ACAO and denied-origin POST (403). Source tests/review cover secure HttpOnly SameSite=Lax session cookie attributes and generic API errors. On 2026-11-25, production invocation details for `GET /v1/families/sample-family-v1/identity` were reviewed: the cookie header value was redacted, request/response bodies and credentials were not present, and the event exposed only method/path, response status and operational metadata. This closes the deployed-log evidence for the bounded beta. Client IP/geolocation metadata is visible; retention/minimization decisions remain tracked under Control 17. |
+| 14 | Backup/recovery operating procedure, access and retention | **Complete — production backup and restore validated** | 5 | PR #209 is merged to `main`. Dedicated private R2 storage, lifecycle retention, separate provisioning/backup credentials, age encryption and weekly schedule are operational. GitHub Actions run #3 on 2026-12-02 uploaded the encrypted SQL and manifest, read both back and checksum-verified them. The owner subsequently confirmed successful local download, decryption with the offline age identity, import into a disposable D1 database and recovery validation. Production D1 was not restored or modified. Retain offline key custody and periodically rehearse recovery. |
+| 15 | Production edge/security verification: CORS, cookies, TLS, headers, safe errors/logging | Complete | 5 | PR #107 [workflow run 45601381941](https://github.com/vtrravikumar/family-tree/actions/runs/45601381941) passed live production TLS validation, health/D1 response, no-store/nosniff headers, allowed credentialed CORS preflight, denied-origin no-ACAO and denied-origin POST (403). Source tests/review cover secure HttpOnly SameSite=Lax session cookie attributes and generic API errors. On 2026-11-25, production invocation details for `GET /v1/families/sample-family-v1/identity` were reviewed: the cookie header value was redacted, request/response bodies and credentials were not present, and the event exposed only method/path, response status and operational metadata. This closes the deployed-log evidence for the bounded beta. Client IP/geolocation metadata is visible; the owner-approved audit retention period is 90 days for both family and platform audit records. |
 | 16 | Actionable operational monitoring and failure alerts | Complete | 5 | PR #101 merged. Normal monitor run #2 succeeded for dev/prod; controlled failure run #3 failed the health job as intended and notification job succeeded, creating assigned GitHub issue #103. Second test run reused the alert (no duplicate); test issue closed after verification. Evidence: [run #3](https://github.com/vtrravikumar/family-tree/actions/runs/45599198715), [issue #103](https://github.com/vtrravikumar/family-tree/issues/103). |
-| 17 | Beta privacy and lifecycle policy | Complete | 5 | PRs #109/#110 verify session/logout, invitation, member-removal and family-deletion behaviour. Owner approved manual owner-reviewed account-deletion handling, 90-day D1 audit_logs retention and participant wording. Production scheduled cleanup was observed on 2026-11-30 at 02:17:41 UTC (07:47:41 IST); Cloudflare CSV export records event type `scheduled`, cron `17 2 * * *`, outcome `ok`, Worker version `6c24f81e-c102-42a9-81fa-07ceebb5c838`, 632 ms wall time and 2 ms CPU time. The event confirms the production scheduled handler completed successfully; it does not report deleted-row counts. Structured count logging is being added prospectively. No self-service account-deletion endpoint is claimed. |
+| 17 | Beta privacy and lifecycle policy | Complete | 5 | Owner-approved policy: seven-day session expiry; seven-day invitation expiry; expired session and invitation rows retained but unusable; 90-day retention for both family and platform audit records; manual owner-reviewed account deletion; encrypted D1 backups retained weekly 56 days and monthly/pre-migration 365 days. The production scheduled cleanup invocation on 2026-11-30 completed with outcome `ok`; its export does not report deleted-row counts. No self-service account-deletion endpoint is claimed. Participant wording and `SECURITY.md` now reflect the clarified policy. |
 | 18 | Support contact, incident handling and rollback instructions | **Complete** | **5** | PRs #102 and #109 document WhatsApp with the owner, email fallback at vtr.ravikumar@gmail.com, incident response steps and application rollback guidance. PR #110 confirms the same email for account/family-deletion requests. Owner explicitly approved Control 18 and its participant-facing support/incident wording on 2026-11-25. |
 | 19 | End-to-end acceptance using the intended beta accounts and roles | Complete | 5 | Owner confirmed the intended account/role acceptance is checked and complete, including Owner, Admin, Editor and Viewer. Existing automated regressions cover role permissions, invitation lifecycle, identity claims, family isolation and cross-family resource IDs. Development acceptance is closed; retain production UAT findings in the normal defect process. |
 | 20 | Bounded beta notes and explicit invitation go/no-go | **Complete** | **5** | Owner approved a bounded, staged Friends & Family cohort: close family, siblings and selected relatives, initially Viewer-only. Owner will issue invitations manually in an organized, gradual sequence; no automated or bulk invitation campaign. Owner approved this staged approach on 2026-11-25. The owner has confirmed open registration for any verified Google account. A Google account alone grants no family access; participation in Komal Family or Raman Family requires a valid invitation to that family and its assigned role. |
-|  | **Total** |  | **97.5 / 100** |  |
+|  | **Total** |  | **100 / 100** |  |
 
-## Immediate work queue
+## Current follow-through
 
-### Engineering / repository work
-1. Keep the route inventory and automated role/security regressions current; add tests when code changes or a defect is found. No duplicate live route-by-route replay is required before UAT.
-2. Use Friends & Family UAT to collect real-user findings on role behaviour, family isolation, invitations and identity claims. Triage and fix any defects before expanding the beta.
-3. Review the deployed import/export behavior and reconcile record counts, memberships, relationships and audit rows after a representative import.
-4. Keep the beta tracker and route audit synchronized with merged evidence; do not count CI alone as live acceptance.
+The bounded beta gate is complete. Remaining work is no longer beta scoring work; it belongs to UAT operations and the separate v1.0 production-readiness gate.
 
-### Operational / owner verification
-5. **Production backlog (after beta):** decide and approve D1 backup destination, schedule, retention and access controls; then complete an approved SQL export and disposable restore rehearsal.
-6. CORS preflight, secure-cookie, TLS/header and deployed invocation-log evidence are complete for Control 15.
-7. Configure actionable monitoring/alerts and verify the notification path.
-8. Record privacy/session/invitation/audit retention decisions and account deletion/revocation expectations.
-9. Prepare the bounded UAT cohort, instructions, feedback channel and issue-triage process. Friends & Family use is the live acceptance phase; production-style certification remains part of the later v1.0 release process.
+### Friends & Family UAT
+1. Continue the owner-approved, gradual, manual invitation sequence; do not use bulk invitations.
+2. Collect feedback on role behaviour, family isolation, invitations, identity claims, import/export and usability.
+3. Triage defects, prioritize security/data-integrity issues, and add regression tests for confirmed defects.
+4. Keep production and development data separate; avoid bulk migration.
 
-## Confidence assessment
+### v1.0 production-readiness follow-through
+1. Reconcile a representative production import/export: record counts, foreign keys, memberships, roles, relationships and rendered trees.
+2. Complete remaining import usability and edge-case work, including preview, duplicate resolution and historical date precision.
+3. Verify production schema constraints and indexes against the expected migrations.
+4. Review the rollback runbook; any live rollback rehearsal requires a separate approved plan and must not touch production data without explicit authorization.
+5. Observe scheduled encrypted backups over time and periodically repeat the disposable restore rehearsal.
 
-**85% confidence of reaching the 100% beta gate within 1 focused week** is a planning estimate, not a guarantee.
-
-Why confidence is reasonably high:
-- The product is already deployed in a separated production environment.
-- Core family creation, role/invitation flows, workbook portability and a selected-family transfer have owner-confirmed evidence.
-- Authorization and data-integrity hardening across PRs #59–#70 and #73 is merged, with CI and local-D1 evidence. PR #78 additionally closes the identity-claim review stale-role race by checking current Owner/Admin membership at write time. These changes, together with the local-D1 foreign-resource-ID regression, satisfy the pre-UAT automated evidence standard. Real-world feedback and any environment-specific defects will be gathered during UAT.
-- The remaining checklist is bounded and does not require building the deferred v1.0 feature set.
-
-What could reduce confidence:
-- A newly discovered authorization or data-integrity flaw.
-- A failed production-like role/acceptance test.
-- Delays in owner-side policy decisions, monitoring setup or operational verification.
-- A newly identified backup/recovery risk that materially changes the bounded beta risk assessment; otherwise backup implementation remains in the production backlog.
+The authoritative v1.0 release checklist is docs/PRODUCTION_READINESS.md. This beta score does not measure or imply v1.0 readiness.
 
 ## Scoring rules and release guardrails
 
 - A PR with green CI is **validated code**, not automatically merged or deployed. Draft PR work remains partial until reviewed and merged.
 - Production deployment, production D1 export/restore/migration, secrets changes and production resource changes require separate explicit owner approval.
 - Do not open the Friends & Family beta merely because the beta-gate score reaches 100%; review the pre-UAT safety gates and explicitly approve the go/no-go. Control 14 is tracked separately as production backlog and is not part of this beta gate. UAT is the planned live-user acceptance phase, not a prerequisite that must be completed before inviting the UAT cohort.
-- Recalculate this score only when evidence changes. Keep v1.0-only and deferred product features out of this beta denominator.
+- The arithmetic is fixed: 20 controls × 5 points = 100 overall; Control 14 is excluded from the beta gate, leaving 19 × 5 = 95 beta-gate points. All 20 controls are currently complete. Recalculate only when evidence changes; keep v1.0-only and deferred product features out of this beta denominator.
 
 - PR #71 (route-authorization follow-up findings) and PR #72 (beta acceptance checklist) are merged to `main`.
 - PR #73 (person creation authorization-atomicity) is merged to `main`; its local D1 integration test verifies the person and matching audit record.
@@ -145,11 +132,32 @@ The owner explicitly approved Control 18, including the participant-facing suppo
 
 ## Production invocation-log review — 2026-11-25
 
-The owner reviewed a production invocation detail for `GET /v1/families/sample-family-v1/identity` in Cloudflare Workers Observability. The cookie header value was explicitly redacted. The event contained request method/path, response status and operational metadata; no request or response body, session token, invitation code or family-record content was present in the displayed event. Client IP and approximate geolocation/connection metadata were visible; decisions on log retention and data minimization remain open under Control 17. Together with the successful production edge workflow and source-reviewed cookie/error handling, this closes Control 15 at 5/5.
+The owner reviewed a production invocation detail for `GET /v1/families/sample-family-v1/identity` in Cloudflare Workers Observability. The cookie header value was explicitly redacted. The event contained request method/path, response status and operational metadata; no request or response body, session token, invitation code or family-record content was present in the displayed event. Client IP and approximate geolocation/connection metadata were visible; the owner subsequently approved 90-day retention for both family and platform audit records. Together with the successful production edge workflow and source-reviewed cookie/error handling, this closes Control 15 at 5/5.
 
 
 ## Participant privacy/lifecycle wording approval — 2026-11-26
 
-The owner explicitly approved the participant-facing privacy and lifecycle disclosures in `docs/BETA_PARTICIPANT_NOTES.md` on 2026-11-26. The approved wording clearly states family-membership access (Google sign-in alone grants no family access), authorized-family sharing, sensitive-data minimization, consent for living-relative details, seven-day session and invitation expiry, sign-out guidance, manual owner-reviewed account deletion, participant responsibility to retain appropriate copies, and the beta's incomplete backup/disaster-recovery posture.
+The owner explicitly approved the participant-facing privacy and lifecycle disclosures in `docs/BETA_PARTICIPANT_NOTES.md` on 2026-11-26. The approved wording clearly states family-membership access (Google sign-in alone grants no family access), authorized-family sharing, sensitive-data minimization, consent for living-relative details, seven-day session and invitation expiry, sign-out guidance, manual owner-reviewed account deletion, participant responsibility to retain appropriate copies, and the encrypted backup and owner-operated recovery arrangements.
 
 This closes Control 17 at 5/5. The owner supplied the Cloudflare production scheduled-invocation CSV for 2026-11-30. It records a successful `scheduled` event at 02:17:41 UTC (07:47:41 IST), cron `17 2 * * *`, outcome `ok`, 632 ms wall time and 2 ms CPU time. The export does not expose the number of deleted audit rows; the scheduled handler is being improved to emit privacy-safe structured counts for future runs.
+
+
+## Production D1 backup implementation update — 2026-12-02 (superseded by the recovery validation immediately below)
+
+The following initial implementation note was written before the owner completed the restore rehearsal. Its partial score is superseded by the completed 5/5 Control 14 entry and recovery validation below. PR #209 deployed the production-only encrypted D1-to-R2 workflow. The dedicated bucket `vansvriksh-d1-backups-production` has lifecycle retention (weekly 56 days; monthly and pre-migration 365 days), and the first weekly backup succeeded in GitHub Actions run #3 on 2026-12-02. The workflow encrypted the production SQL export with age, uploaded the SQL and manifest, read both objects back and verified checksums, then removed the runner's plaintext export.
+
+The disposable restore rehearsal is intentionally deferred until the owner has local repository access to use the offline age private identity. No production restore has been attempted. This work remains outside the bounded Friends & Family beta-gate denominator and does not change the beta-gate score. The overall evidence score remains 95/100 until the restore control is fully evidenced under the tracker's scoring rules.
+
+
+## Production D1 backup and recovery validation — 2026-12-02
+
+The owner confirmed successful completion of the local restore rehearsal for the independent encrypted production SQL export: download from R2, local decryption with the offline age identity, plaintext verification, import into a disposable D1 database and successful validation. No production restore was performed. Control 14 is now 5/5. This production-backlog evidence does not change the bounded Friends & Family beta-gate denominator or score because Control 14 remains excluded from that beta denominator. The previously recorded overall evidence score is not recalculated in this update; only the Control 14 score is updated from 2.5/5 to 5/5.
+
+
+## Privacy retention policy clarification — 2026-12-02
+
+The owner confirmed that the 90-day D1 application audit retention applies to both family and platform audit records. Expired session rows and expired/revoked invitation rows are retained for operational purposes; their expiry or revocation prevents use and does not trigger physical row deletion. The seven-day session and invitation validity periods remain unchanged. The participant notes and security baseline now document the encrypted backup lifecycle (weekly 56 days; monthly and pre-migration 365 days) and the completed owner-operated recovery rehearsal. This clarification does not add a self-service account-deletion or revoke-all-sessions feature.
+
+## Historical score and evidence reconciliation note — 2026-12-02
+
+Some earlier narrative entries in this tracker preserve the state at the time they were written (including the 2026-11-25 backup deferral and pre-rehearsal Control 14 partial score). They are historical and are superseded by the current scored checklist and dated completion sections. The beta score table is maintained separately from the production-readiness action count; neither should be inferred from the other's denominator.
