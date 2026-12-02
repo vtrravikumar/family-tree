@@ -4,7 +4,7 @@ Vansvriksh production web and API are deployed for controlled friends-and-family
 
 ## Current state
 
-Status checked 2026-12-02 (production D1 backup automation deployed; first encrypted weekly backup verified; local decrypt and disposable D1 restore rehearsal successfully completed by owner).
+Status checked 2026-12-02 after PR #215 merged to `main`: the production Pages deployment is active, and the Worker-only deployment completed successfully in run 46930539856 with no pending D1 migrations and a passing production health check. No D1 writes or migrations were performed.
 
 - Google sign-in, family membership, Owner/Admin/Editor/Viewer roles, identity claims and platform Super Admin are implemented.
 - Production API is deployed at `https://api.vansvriksh.vtrrk.in`, bound to the separate `vansvriksh-production` D1 database. The owner verified the health response reports `environment: production` and `database: connected`.
@@ -78,7 +78,7 @@ The production URL and API are live. The detailed checkboxes below contain histo
 - [x] Provide an audited, server-authorized Platform Super Admin family export. Hiding the browser workbook export button for Editor/Viewer is a usability guard because all family members can read family data through the API.
 - [x] Add fixed-window rate limits for Google sign-in and invitation creation/acceptance. Review thresholds against development traffic before production.
 - [x] Approve and document invitation, account deletion, session expiry, privacy retention and audit-log retention policies. Owner-approved policy: seven-day session and invitation expiry; expired session/invitation rows retained but unusable; 90-day retention for both family and platform audit records; manual owner-reviewed account deletion; encrypted backup retention weekly 56 days and monthly/pre-migration 365 days. There is no self-service account-deletion or revoke-all-sessions feature; see [SECURITY.md](SECURITY.md).
-- [ ] Confirm API errors and operational logs never expose session tokens, invitation codes or family data unnecessarily. Sanitized request-ID logging is implemented in this candidate and covered by Worker tests; verify deployed Worker/platform logs and any platform-level telemetry before launch.
+- [x] Confirm API errors and operational logs never expose session tokens, invitation codes or family data unnecessarily. PR #215 deployed structured request-ID logging; its regression test verifies that exception details are not logged. The production Worker deployment completed in run 46930539856 and the health check passed. Existing sampled platform invocation-log review remains recorded in Control 15 of the beta tracker.
 
 ### Operations and environments
 
@@ -86,10 +86,10 @@ The production URL and API are live. The detailed checkboxes below contain histo
 - [x] Deploy and verify the separate production Pages project `vansvriksh-web-production`; attach `vansvriksh.vtrrk.in` to it while keeping the dev hostname on the dev project. Production Worker `family-tree-api-production` uses the separate production D1, `APP_ENV=production`, configured Super Admin identity and production origin; `api.vansvriksh.vtrrk.in` is active and its health response reports the production environment and connected database.
 - [x] Remove development-only configuration and credentials from every production deployment path; verify that missing production configuration fails closed. PR #49 adds the production build guard, and the owner confirmed the production Pages deployment is green. The development fallback remains available for development and preview builds.
 - [x] Set and verify `VITE_API_URL` separately for development and production Pages deployments: development uses `https://api-dev.vansvriksh.vtrrk.in`; production uses `https://api.vansvriksh.vtrrk.in`. The owner confirmed successful production Google sign-in.
-- [ ] Finish verifying production origin allowlist, cookie behavior, TLS, security headers, CORS preflight and health monitoring. The production health endpoint, domain/SSL, database connection and Google sign-in have been confirmed; preflight, headers and ongoing monitoring still need evidence.
+- [x] Verify production origin allowlist, cookie behavior, TLS, security headers, CORS preflight and health monitoring. PR #107 workflow run 45601381941 verified TLS, production health/D1, no-store/nosniff headers, credentialed CORS allow/deny behavior; source review confirms secure cookie attributes. The 2026-12-02 Worker deployment health check also passed.
 - [x] Approve and operationalize production D1 backup frequency, destination, retention and access controls. PR #209 deployed the guarded encrypted D1-to-R2 backup workflow to `main`; the dedicated private bucket `vansvriksh-d1-backups-production` was provisioned with lifecycle retention, and the first weekly production SQL export was encrypted with age, uploaded with its manifest, read back and checksum-verified in GitHub Actions run #3 on 2026-12-02. The workflow also removed its temporary plaintext export.
 - [x] Complete the disposable D1 restore rehearsal for that independent encrypted SQL export: the owner confirmed successful local download/decryption with the offline age identity, plaintext verification, import into a scratch D1 database, and successful recovery validation. Production data was not restored or modified. The scratch database was used only for the rehearsal; production restore remains out of scope and requires separate explicit approval.
-- [ ] Add actionable error reporting and operational alerts without logging personal data or credentials.
+- [x] Add actionable error reporting and operational alerts without logging personal data or credentials. PR #215 deployed sanitized request-ID error events and the regression test excludes exception details; alert delivery is evidenced in Control 16 of the beta tracker. Production deployment run 46930539856 and health verification passed.
 
 ### Data migration and launch
 
