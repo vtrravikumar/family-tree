@@ -29,7 +29,7 @@ Use beta evidence to close the remaining v1 work:
 - Maintain the approved data lifecycle policy: manual owner-reviewed account deletion; seven-day session/invitation expiry; expired session/invitation rows retained but unusable; 90-day family/platform audit retention; encrypted backup lifecycle. Self-service account deletion and revoke-all-sessions are not current features.
 - Validate import edge cases and usability: preview/validation, duplicate resolution, and date precision; reconcile imported production records.
 - Review real beta traffic, tune rate limits, and establish actionable monitoring/alerts without exposing personal data.
-- Finish remaining v1 usability tasks in M2.1, formally approve product/architecture/security documentation, complete release notes and rollback review, then obtain explicit v1.0 approval and create the matching release/tag.
+- Finish remaining v1 usability tasks in M2.1, formally approve product/architecture/security documentation, complete release notes and owner review of the rollback runbook (and any approved rehearsal), then obtain explicit v1.0 approval and create the matching release/tag.
 
 The detailed evidence checklist and current completion count are in [Production Readiness](docs/PRODUCTION_READINESS.md). Photo upload and other items in “Next major release” remain deferred.
 
@@ -174,3 +174,8 @@ The production backup and recovery milestone is complete: PR #209 is merged to `
 ## Production D1 recovery rehearsal completed — 2026-12-02
 
 The owner confirmed successful local download/decryption of the encrypted R2 backup using the offline age identity, followed by import and validation in a disposable D1 database. Production was not used as a restore target or modified. The backup-and-recovery milestone is complete; retain the offline age identity securely and repeat recovery tests periodically.
+
+
+## Production rollback runbook — 2026-12-02
+
+Added `docs/PRODUCTION_ROLLBACK.md` to document application rollback for Cloudflare Pages and Workers, incident response, post-rollback checks and the separate approval requirements for destructive D1 recovery. This closes the documentation draft; it does not mean rollback has been rehearsed or that a production restore is authorized.

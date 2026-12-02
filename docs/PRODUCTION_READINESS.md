@@ -61,7 +61,7 @@ The production URL and API are live. The detailed checkboxes below contain histo
 - Finish extended authorization, identity-claim race/uniqueness, audit coverage and role-matrix testing.
 - [x] Approve and document account/session lifecycle and retention policy. Physical deletion of expired session/invitation rows and self-service account-wide revocation are not part of the approved policy or current feature set.
 - Finish import preview, validation, duplicate handling and historical date edge-case work.
-- [x] Monitoring/alerts, encrypted backup/recovery and privacy retention decisions have completion evidence in the beta tracker. Release notes, rollback review and formal v1.0 approval remain open.
+- [x] Monitoring/alerts, encrypted backup/recovery and privacy retention decisions have completion evidence in the beta tracker. Release notes, owner review of the rollback runbook, any approved rollback rehearsal, and formal v1.0 approval remain open.
 
 ## Remaining beta and v1.0 readiness
 
@@ -100,7 +100,7 @@ The production URL and API are live. The detailed checkboxes below contain histo
 - [ ] Run end-to-end acceptance with the three intended test users and their assigned roles.
 - [x] PR #54 was merged to `main` on 2026-11-23 and the owner confirmed its Cloudflare Pages deployment. For subsequent security/documentation work, PRs #59–#70 and #73–#76 have merged to `main`; PRs #75 and #76 each passed validation and applicable Workers/Pages checks (the development deployment workflow was skipped by configuration). This evidence is not a substitute for the production-branch workflow check or live beta acceptance.
 - [ ] Complete and publish the v1.0 release notes.
-- [ ] Review and document a production rollback plan.
+- [x] Document the production application rollback and incident response plan in [PRODUCTION_ROLLBACK.md](PRODUCTION_ROLLBACK.md). The runbook distinguishes Pages/Worker application rollback from D1 data recovery and requires explicit approval for either destructive data operation. A live rollback rehearsal remains unperformed and is not claimed.
 - [ ] Obtain explicit approval for a formal v1.0 release.
 
 ## Release gate
@@ -151,3 +151,8 @@ Control 14 backup/recovery evidence is now complete: the production backup workf
 ## Privacy and data lifecycle policy — 2026-12-02
 
 The owner confirmed the remaining retention choices on 2026-12-02. The 90-day D1 application audit retention applies to both family and platform audit records. Expired session rows and expired/revoked invitation rows are retained for operational purposes, while seven-day expiry/revocation continues to make them unusable. Account deletion remains a manual, owner-reviewed process; no self-service account-deletion or revoke-all-sessions feature is claimed. Encrypted production D1 backups use private R2 lifecycle retention (weekly 56 days; monthly and pre-migration 365 days), and the owner has completed a local decryption and disposable-D1 recovery rehearsal. These are policy/documentation updates; they do not perform a production data deletion, restore or schema change.
+
+
+## Production rollback runbook — 2026-12-02
+
+Added [PRODUCTION_ROLLBACK.md](PRODUCTION_ROLLBACK.md). It records production Pages, Worker, D1 and R2 resources; incident severity/notification; the owner-approved operator boundary; coordinated frontend/API rollback; post-rollback smoke checks; and the separate approval path for Time Travel or portable SQL data recovery. The runbook is documentation, not evidence of a live rollback rehearsal. No production deployment, database, data, secret or Cloudflare resource was changed. Owner review and any controlled rehearsal remain pending.
