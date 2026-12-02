@@ -98,11 +98,16 @@ Family workspaces are private by default. Public/read-only sharing is outside fo
 
 ### Session, invitation and audit-log retention
 
-- Application sessions expire after seven days. The browser receives a random opaque token in an HttpOnly, Secure, SameSite=Lax cookie; D1 stores its SHA-256 hash. Logout revokes the current session. There is no account-deletion or revoke-all-sessions flow yet, and expired session rows are not currently cleaned up.
-- Invitations expire after seven days, store only a hash of the invitation code, and are consumed once or revoked by an Owner/Admin. Expired and revoked invitation rows have no scheduled cleanup.
-- Family and platform audit records have no approved retention period or cleanup process. Platform audit entries may include the Super Admin's reason and target metadata; the platform audit screen's 200-row display limit does not limit stored records.
-- Rate-limit counters are cleaned during requests after their window is stale; this is separate from application-data and audit-log retention.
-- Before production, approve retention periods for sessions, invitations, family audit records and platform audit records, and define user-requested deletion, backup expiry and legal-hold behavior. Add an operational cleanup process that preserves required audit evidence.
+The following lifecycle policy was explicitly approved by the owner on 2026-12-02 and applies to both family and platform audit records:
+
+- **Sessions:** Sessions expire after seven days. The browser receives a random opaque token in an HttpOnly, Secure, SameSite=Lax cookie; D1 stores its SHA-256 hash. Logout revokes the current session. Expired session rows are retained after expiry; expiry prevents their use and is distinct from physical row deletion. There is no self-service revoke-all-sessions flow.
+- **Invitations:** Invitations expire after seven days, store only a hash of the invitation code, and are consumed once or revoked by an Owner/Admin. Expired and revoked invitation rows are retained; expiry/revocation prevents acceptance and is distinct from physical row deletion.
+- **Audit records:** Family and platform audit records in the D1 application audit log have a 90-day retention period. The scheduled cleanup handler performs retention cleanup. The production scheduled handler completed successfully on 2026-11-30 at 02:17:41 UTC (07:47:41 IST); that invocation export confirms outcome `ok` but does not report deleted-row counts. The platform audit screen's 200-row display limit does not limit stored records.
+- **Backups:** Encrypted production D1 backups are retained in the private R2 backup bucket under lifecycle policies: weekly backups for 56 days, monthly backups for 365 days and pre-migration backups for 365 days. R2 lifecycle expiry is asynchronous; configured retention is a target, not a promise of deletion at an exact timestamp. Backup retention is separate from live D1 row retention.
+- **Account deletion:** There is no self-service account-deletion endpoint. Requests are manually reviewed by the owner at `vtr.ravikumar@gmail.com`; the owner verifies the requester and reviews family ownership and continuity before taking action. Account deletion and family deletion are separate operations. No immediate-deletion guarantee is made.
+- **Rate-limit counters:** Counters are cleaned during requests after their window is stale; this is separate from application-data and audit-log retention.
+
+Retaining expired session and invitation rows is an intentional operational decision; it does not extend their validity. The 90-day audit retention applies to both family and platform audit records.
 
 ## Production migration safety
 
