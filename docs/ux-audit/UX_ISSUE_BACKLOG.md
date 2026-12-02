@@ -19,7 +19,7 @@ Source: `UX_AUDIT_REPORT.md` (details, evidence and reasoning live there). Sorte
 | ID | Priority | Size | Kind | Phase | Screen | Action | API? |
 |---|---|---|---|---|---|---|---|
 | UX-01 | Validation | Medium | Partially addressed | UAT | Invitation landing (`/invite/:code`) | Validate preserved invite-code return path end-to-end from WhatsApp on iOS/Android; only change the flow if testing shows friction. |  |
-| UX-24 | Critical | Small | Confirmed | 1 | Edit person → "Estimated range" birth date | Fix the regex (`\d`, `\s`), and accept en dash/space variants in both add and edit forms (add form uses `split("-")` and would send NaN for an en dash). |  |
+| UX-24 | Resolved | Small | Resolved | Done | Edit person → "Estimated range" birth date | Shared parser now handles hyphen/en dash/em dash and validates both Add and Edit input; retain regression tests. |  |
 | UX-34 | Resolved | Small | Resolved | Done | Profile → "Family connections" list | Direction-aware profile connection groups now distinguish Parents, Spouse, Siblings and Children; retain regression tests. |  |
 | UX-02 | High | Medium | Confirmed | 2 | Invitation landing | Show "Anita invited you to join the Sharma family as an Editor (can add and edit people)". Needs a read-only invitation-preview response from the API; coordinate separately (this audit changes no API). | Yes |
 | UX-03 | High | Small | Confirmed | 1 | Workspace home after sign-in | Auto-select the only family (or the last used family). Keep the empty state only for users with zero families. |  |
@@ -40,7 +40,7 @@ Source: `UX_AUDIT_REPORT.md` (details, evidence and reasoning live there). Sorte
 | UX-07 | Medium | Small | Confirmed | 1 | App-wide (account menu, footer) | Add "Help & feedback" and "Privacy" entries to the account menu linking to the existing beta support/privacy pages. |  |
 | UX-08 | Medium | Small | Confirmed | 1 | Family switcher, family circle, relationships, profile | Fix the vocabulary: "Your families" (switcher), "Relatives and relationships" (tree data), "Who has access" (members), "Profile requests" (claims). Apply across UI and docs. |  |
 | UX-10 | Medium | Medium | Confirmed | 3 | Family settings | Rename the link to "Export & import" or create a small Settings section: name, export/import, then a separated "Danger zone". Rename needs an API change (out of scope). | Yes |
-| UX-11 | Medium | Small | Confirmed | 1 | Workspace nav (`Overview · Family tree · People · Members · Settings`) | Open the target `<details>` on navigation (hashchange handler) or replace with tabs (UX-12). Confirm in a browser. |  |
+| UX-11 | Validation | Small | Risk | UAT | Workspace nav (Overview · Family tree · People · Members · Settings) | Test each navigation target with browser and keyboard. Only change disclosure/anchor behaviour if a real failure is reproduced. |  |
 | UX-14 | Medium | Small | Confirmed | 1 | Tree → click selected person again | Make deselect explicit (Close / Clear focus) and leave zoom and mode alone. |  |
 | UX-15 | Medium | Small | Confirmed | 1 | Tree → Reset, Fit, view modes | Make Reset = Fit + clear focus + default mode. Preserve zoom across mode changes. |  |
 | UX-16 | Medium | Small | Confirmed | 1 | Tree → zoom buttons | Use the same min (20) for buttons and Fit. |  |
