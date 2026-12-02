@@ -4,7 +4,7 @@ Vansvriksh production web and API are deployed for controlled friends-and-family
 
 ## Current state
 
-Status checked 2026-11-25.
+Status checked 2026-12-02 (production D1 backup automation deployed; first encrypted weekly backup verified; local decrypt and disposable D1 restore rehearsal successfully completed by owner).
 
 - Google sign-in, family membership, Owner/Admin/Editor/Viewer roles, identity claims and platform Super Admin are implemented.
 - Production API is deployed at `https://api.vansvriksh.vtrrk.in`, bound to the separate `vansvriksh-production` D1 database. The owner verified the health response reports `environment: production` and `database: connected`.
@@ -85,7 +85,8 @@ The production URL and API are live, but Friends & Family invitations should wai
 - [x] Remove development-only configuration and credentials from every production deployment path; verify that missing production configuration fails closed. PR #49 adds the production build guard, and the owner confirmed the production Pages deployment is green. The development fallback remains available for development and preview builds.
 - [x] Set and verify `VITE_API_URL` separately for development and production Pages deployments: development uses `https://api-dev.vansvriksh.vtrrk.in`; production uses `https://api.vansvriksh.vtrrk.in`. The owner confirmed successful production Google sign-in.
 - [ ] Finish verifying production origin allowlist, cookie behavior, TLS, security headers, CORS preflight and health monitoring. The production health endpoint, domain/SSL, database connection and Google sign-in have been confirmed; preflight, headers and ongoing monitoring still need evidence.
-- [ ] Approve and operationalize D1 backup frequency, destination, retention and access controls, then complete the owner-approved SQL export and disposable restore rehearsal. PR #58 added `docs/BACKUP_RECOVERY.md`; it is a runbook, not configured automatic backup infrastructure.
+- [x] Approve and operationalize production D1 backup frequency, destination, retention and access controls. PR #209 deployed the guarded encrypted D1-to-R2 backup workflow to `main`; the dedicated private bucket `vansvriksh-d1-backups-production` was provisioned with lifecycle retention, and the first weekly production SQL export was encrypted with age, uploaded with its manifest, read back and checksum-verified in GitHub Actions run #3 on 2026-12-02. The workflow also removed its temporary plaintext export.
+- [x] Complete the disposable D1 restore rehearsal for that independent encrypted SQL export: the owner confirmed successful local download/decryption with the offline age identity, plaintext verification, import into a scratch D1 database, and successful recovery validation. Production data was not restored or modified. The scratch database was used only for the rehearsal; production restore remains out of scope and requires separate explicit approval.
 - [ ] Add actionable error reporting and operational alerts without logging personal data or credentials.
 
 ### Data migration and launch
@@ -123,3 +124,25 @@ The separate evidence-based beta tracker records 65.0/100 as of 2026-11-25. This
 - On 2026-11-25, the owner completed development UI smoke checks for Owner, Admin, Editor and Viewer: Owner member/invitation management, Admin roster/invitation access with protected Owner/self controls, Editor role transition/access, and Viewer read-only viewing. This is development-only UI evidence; it does not close the direct API authorization matrix or production acceptance items. The detailed evidence and limitations are recorded in `docs/BETA_ACCEPTANCE_CHECKLIST.md` and `docs/BETA_READINESS_TRACKER.md`.
 
 No production deployment, production D1 export/restore/migration, secrets change or production-branch update was performed as part of these documentation changes. Production promotion and opening the beta require separate explicit owner approval.
+
+
+## Production D1 backup status — 2026-12-02
+
+The production D1 backup automation is implemented and operational. PR #209 is merged to `main` (merge commit `908cf62058e79f5208502efdb37c2c841deb8498`). The workflow is production-only and requires explicit confirmation phrases for provisioning and manual backup operations.
+
+- Dedicated private R2 bucket: `vansvriksh-d1-backups-production`; public access was verified disabled and no custom domain was configured during provisioning.
+- Lifecycle retention configured by the provisioning workflow: weekly backups 56 days, monthly backups 365 days, and pre-migration backups 365 days.
+- Separate Cloudflare credentials are configured for one-time provisioning and recurring backup operations. The recurring token has D1 Edit and Workers R2 Storage Read/Edit permissions; the provision token remains separate.
+- Age public recipient is stored as the GitHub Actions variable `BACKUP_AGE_RECIPIENT`; the owner retains the private identity in two secure copies outside GitHub.
+- First weekly production export succeeded in workflow run #3 on 2026-12-02. The SQL export was age-encrypted, the encrypted object and JSON manifest were uploaded, both were read back and checksum-verified, and the runner's plaintext export was removed.
+- The scheduled weekly workflow is configured for Sunday 02:45 UTC (08:15 IST). The first successful backup was manually triggered; the recurring schedule still needs ongoing observation.
+- **Recovery proof remains pending:** the owner does not currently have local repository access. The encrypted backup is not yet considered fully recovery-tested until it is decrypted locally and imported into a disposable D1 database with integrity and foreign-key checks. No production restore has been attempted or authorized.
+
+The backup-generation and storage work is therefore complete. The broader backup-and-recovery readiness item remains partially complete until the disposable restore rehearsal passes. The previously recorded 15/27 production-readiness action count has not been recalculated in this update; this evidence update does not imply formal v1.0 approval.
+
+
+## Production D1 backup and recovery validation — 2026-12-02
+
+The owner confirmed that the local recovery rehearsal completed successfully after the first encrypted production D1 backup was stored in R2. The owner reports that the encrypted backup was downloaded and decrypted locally using the offline age identity, and that the SQL was imported into a disposable D1 database and validated successfully. Production D1 was not used as a restore target and was not modified by this rehearsal.
+
+Control 14 backup/recovery evidence is now complete: the production backup workflow, private R2 storage, lifecycle retention, age encryption, first successful weekly export, read-back checksum verification, local decryption and disposable D1 restore have all been completed. Retain the offline age private identity securely and periodically test recovery; any production restore remains a separate operation requiring explicit approval.

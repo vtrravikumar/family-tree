@@ -4,7 +4,7 @@ This roadmap reflects the agreed focused production v1 scope. Professional UI/UX
 
 ## Release roadmap: Friends & Family beta to v1.0
 
-Status: 2026-11-25. Production web and API are deployed for controlled verification. The evidence-based Friends & Family beta tracker is 62.5/100; this is a beta-specific score, not v1.0 completion. Gate 1 still requires access-boundary verification, privacy/operations evidence, and bounded-beta support/go-no-go. Treat this as a controlled production environment, not yet an approved Friends & Family beta or formal v1.0 release.
+Status: 2026-12-02. Production web and API are deployed for controlled verification. Production D1 backup automation is now operational; the first encrypted weekly R2 backup passed. The owner has confirmed successful local decryption and disposable D1 restore validation for this independent SQL export. The evidence-based Friends & Family beta tracker is 62.5/100; this is a beta-specific score, not v1.0 completion. Gate 1 still requires access-boundary verification, privacy/operations evidence, and bounded-beta support/go-no-go. Treat this as a controlled production environment, not yet an approved Friends & Family beta or formal v1.0 release.
 
 ### Gate 1 — before inviting Friends & Family
 
@@ -133,7 +133,8 @@ Production web/API cutover completed 2026-11-23. The owner confirmed production 
 - [ ] Strict cross-family data isolation and role-boundary tests
 - [ ] Identity-claim uniqueness, approval and reassignment security tests
 - [ ] Audit-log review and coverage
-- [ ] Backup and tested recovery procedures
+- [x] Production D1 backup automation, encrypted R2 storage, lifecycle retention and first weekly export/read-back checksum verification (PR #209; workflow run #3 on 2026-12-02)
+- [x] Disposable D1 restore rehearsal for the encrypted R2 export; owner confirmed local decryption, scratch D1 import and successful validation on 2026-12-02
 - [ ] Operational monitoring and error reporting
 - [x] Separate production Cloudflare environment, D1 database, secrets and domains: production Worker/API and Pages frontend are deployed on the `production` branch with a separate D1 and custom domains.
 - [x] Choose a clean production database for the initial beta; keep development family data in development and let users transfer selected families through export/import
@@ -163,3 +164,13 @@ See [Production Readiness](PRODUCTION_READINESS.md) for current blockers and req
 A milestone item is complete when implementation, tests and documentation are finished; type checks and CI are green; authorization and privacy implications are reviewed; and the intended deployment has been verified.
 
 A formal release is created only after every included v1 acceptance criterion is validated and the intended production deployment succeeds. Development commits are not automatically releases.
+
+
+## Production D1 backup milestone — 2026-12-02
+
+The production backup-generation milestone is complete: PR #209 is merged to `main`; the dedicated private R2 bucket and lifecycle policies are provisioned; the production-only workflow uses age encryption and separate Cloudflare credentials; and the first weekly production export plus manifest passed R2 read-back checksum verification in GitHub Actions run #3. The remaining recovery milestone is a local disposable-D1 restore rehearsal using the owner's offline age identity. Do not treat the backup as fully recovery-tested or attempt a production restore before that rehearsal and separate owner approval.
+
+
+## Production D1 recovery rehearsal completed — 2026-12-02
+
+The owner confirmed successful local download/decryption of the encrypted R2 backup using the offline age identity, followed by import and validation in a disposable D1 database. Production was not used as a restore target or modified. The backup-and-recovery milestone is complete; retain the offline age identity securely and repeat recovery tests periodically.
