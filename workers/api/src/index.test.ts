@@ -12,6 +12,26 @@ describe("open Google registration policy", () => {
   });
 });
 
+describe("sanitized operational error reporting", () => {
+  it("correlates a failed health check without logging exception details", async () => {
+    const env = makeEnv();
+    env.DB = { prepare() { throw new Error("private detail must not appear"); } } as unknown as Env["DB"];
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const response = await worker.fetch(new Request("https://api.example.test/health"), env);
+      const requestId = response.headers.get("x-request-id");
+      expect(response.status).toBe(503);
+      expect(requestId).toMatch(/^[0-9a-f-]{36}$/);
+      expect(JSON.parse(String(log.mock.calls[0]?.[0]))).toEqual({
+        event: "api_request_failed", requestId, method: "GET", route: "health",
+      });
+      expect(log.mock.calls[0]?.[0]).not.toContain("private detail");
+    } finally {
+      log.mockRestore();
+    }
+  });
+});
+
 function makeEnv(role: string | null = "owner", session = false, batchChanges = 1, superAdmin = false, initialRateCount = 0, targetRole = "editor", expiredSession = false, personStatus = "alive", invitationEmail: string | null = "member@example.com", invitationExpiresAt = new Date(Date.now() + 60_000).toISOString(), observedWrites?: Array<{sql:string;bound:unknown[]}>, claimRequesterUserId = "another-user", claimStatus = "pending", existingIdentityLink: {person_id:string;user_id:string;linked_at:string}|null = null, existingPendingClaim: {id:string;person_id:string;status:string;requested_at:string}|null = null): Env {
   let rateCount=initialRateCount;
   const db = {
