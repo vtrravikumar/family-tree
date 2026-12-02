@@ -4,7 +4,7 @@ Vansvriksh production web and API are deployed for controlled friends-and-family
 
 ## Current state
 
-Status checked 2026-12-02 (production D1 backup automation deployed; first encrypted weekly backup verified; disposable restore rehearsal pending).
+Status checked 2026-12-02 (production D1 backup automation deployed; first encrypted weekly backup verified; local decrypt and disposable D1 restore rehearsal successfully completed by owner).
 
 - Google sign-in, family membership, Owner/Admin/Editor/Viewer roles, identity claims and platform Super Admin are implemented.
 - Production API is deployed at `https://api.vansvriksh.vtrrk.in`, bound to the separate `vansvriksh-production` D1 database. The owner verified the health response reports `environment: production` and `database: connected`.
@@ -86,7 +86,7 @@ The production URL and API are live, but Friends & Family invitations should wai
 - [x] Set and verify `VITE_API_URL` separately for development and production Pages deployments: development uses `https://api-dev.vansvriksh.vtrrk.in`; production uses `https://api.vansvriksh.vtrrk.in`. The owner confirmed successful production Google sign-in.
 - [ ] Finish verifying production origin allowlist, cookie behavior, TLS, security headers, CORS preflight and health monitoring. The production health endpoint, domain/SSL, database connection and Google sign-in have been confirmed; preflight, headers and ongoing monitoring still need evidence.
 - [x] Approve and operationalize production D1 backup frequency, destination, retention and access controls. PR #209 deployed the guarded encrypted D1-to-R2 backup workflow to `main`; the dedicated private bucket `vansvriksh-d1-backups-production` was provisioned with lifecycle retention, and the first weekly production SQL export was encrypted with age, uploaded with its manifest, read back and checksum-verified in GitHub Actions run #3 on 2026-12-02. The workflow also removed its temporary plaintext export.
-- [ ] Complete the disposable D1 restore rehearsal for that independent encrypted SQL export: download the R2 objects, decrypt with the offline age identity, verify the plaintext checksum, import into a scratch D1 database, and run integrity/foreign-key and representative record checks. This is deliberately pending until the owner has local repository access. Production restore remains out of scope and requires separate explicit approval.
+- [x] Complete the disposable D1 restore rehearsal for that independent encrypted SQL export: the owner confirmed successful local download/decryption with the offline age identity, plaintext verification, import into a scratch D1 database, and successful recovery validation. Production data was not restored or modified. The scratch database was used only for the rehearsal; production restore remains out of scope and requires separate explicit approval.
 - [ ] Add actionable error reporting and operational alerts without logging personal data or credentials.
 
 ### Data migration and launch
@@ -139,3 +139,10 @@ The production D1 backup automation is implemented and operational. PR #209 is m
 - **Recovery proof remains pending:** the owner does not currently have local repository access. The encrypted backup is not yet considered fully recovery-tested until it is decrypted locally and imported into a disposable D1 database with integrity and foreign-key checks. No production restore has been attempted or authorized.
 
 The backup-generation and storage work is therefore complete. The broader backup-and-recovery readiness item remains partially complete until the disposable restore rehearsal passes. The previously recorded 15/27 production-readiness action count has not been recalculated in this update; this evidence update does not imply formal v1.0 approval.
+
+
+## Production D1 backup and recovery validation — 2026-12-02
+
+The owner confirmed that the local recovery rehearsal completed successfully after the first encrypted production D1 backup was stored in R2. The owner reports that the encrypted backup was downloaded and decrypted locally using the offline age identity, and that the SQL was imported into a disposable D1 database and validated successfully. Production D1 was not used as a restore target and was not modified by this rehearsal.
+
+Control 14 backup/recovery evidence is now complete: the production backup workflow, private R2 storage, lifecycle retention, age encryption, first successful weekly export, read-back checksum verification, local decryption and disposable D1 restore have all been completed. Retain the offline age private identity securely and periodically test recovery; any production restore remains a separate operation requiring explicit approval.
