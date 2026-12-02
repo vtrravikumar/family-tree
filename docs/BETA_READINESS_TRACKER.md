@@ -22,7 +22,7 @@ This is a deliberately separate score from v1.0 completion. Deferred features su
 ## Latest engineering evidence — 2026-11-25
 
 - PR #110 merged on 2026-11-25. It records the approved account- and family-deletion request route (**vtr.ravikumar@gmail.com**), documents the existing Owner-only, explicit-confirmation in-app family deletion API, and distinguishes account deletion from family deletion. Validation, Cloudflare Pages dev and production, and Workers production checks succeeded; development deployment was skipped as expected. Merge commit: `9facfedbd6b53135f02fc24369dc696516938a86`.
-- The privacy/support document now has source-verified session/logout, invitation, member-removal and family-deletion implementation facts; the owner-approved email route for account/family deletion and support; and incident/rollback instructions. The owner approved a manual owner-reviewed account-deletion process and 90-day D1 application audit retention; scheduled cleanup deployment and execution evidence have now been verified; participant-facing wording is approved. Control 17 is closed at 5/5.
+- The privacy/support document has source-verified session/logout, invitation, member-removal and family-deletion facts; the owner-approved account-deletion process and support route; and incident/rollback instructions. Control 17 remains complete; the 2026-12-02 clarification now explicitly applies 90-day audit retention to both family and platform records and retains expired session/invitation rows.
 
 - PR #107 production edge verification workflow was manually run on `main` on 2026-11-25; [workflow run 45601381941](https://github.com/vtrravikumar/family-tree/actions/runs/45601381941) succeeded. From a GitHub-hosted runner, TLS certificate validation, production API health (HTTP 200, production environment, D1 connected), `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, allowed-origin credentialed CORS preflight, absence of CORS permission for an unapproved origin, and server-side rejection of an unapproved-origin POST (HTTP 403, `origin_not_allowed`) all passed. The run used no authenticated session, family data, secrets or production writes. This closes the live TLS/CORS/health/header portion of control 15; deployed production invocation review is now complete as recorded below, closing control 15 at 5/5.
 
@@ -42,7 +42,7 @@ The authorization and data-integrity hardening series is now merged to `main`:
 - PR #69: family deletion rechecks Owner authority inside the delete statement.
 - PR #70: identity-claim creation/direct linking rechecks membership, person scope and Owner authority in the write.
 - PR #73: person creation rechecks role and family/person constraints in the write and gates the audit record on success.
-- PR #58: D1 backup/recovery runbook merged; operational backup schedule, destination, retention and access decisions remain pending owner approval.
+- PR #58: D1 backup/recovery runbook merged; its previously pending operational decisions were subsequently approved and implemented through PR #209.
 - PR #83: corrected Admin role display in the member roster; development deployment was owner-verified.
 - 2026-11-25 development UI acceptance: Owner, Admin, Editor and Viewer role display/transition checks were owner-confirmed. Admin protected controls and Viewer read-only behavior were observed. This is UI smoke-test evidence only; the full action/API matrix and production acceptance remain open.
 
@@ -145,7 +145,7 @@ The owner explicitly approved Control 18, including the participant-facing suppo
 
 ## Production invocation-log review — 2026-11-25
 
-The owner reviewed a production invocation detail for `GET /v1/families/sample-family-v1/identity` in Cloudflare Workers Observability. The cookie header value was explicitly redacted. The event contained request method/path, response status and operational metadata; no request or response body, session token, invitation code or family-record content was present in the displayed event. Client IP and approximate geolocation/connection metadata were visible; decisions on log retention and data minimization remain open under Control 17. Together with the successful production edge workflow and source-reviewed cookie/error handling, this closes Control 15 at 5/5.
+The owner reviewed a production invocation detail for `GET /v1/families/sample-family-v1/identity` in Cloudflare Workers Observability. The cookie header value was explicitly redacted. The event contained request method/path, response status and operational metadata; no request or response body, session token, invitation code or family-record content was present in the displayed event. Client IP and approximate geolocation/connection metadata were visible; the owner subsequently approved 90-day retention for both family and platform audit records. Together with the successful production edge workflow and source-reviewed cookie/error handling, this closes Control 15 at 5/5.
 
 
 ## Participant privacy/lifecycle wording approval — 2026-11-26
@@ -155,9 +155,9 @@ The owner explicitly approved the participant-facing privacy and lifecycle discl
 This closes Control 17 at 5/5. The owner supplied the Cloudflare production scheduled-invocation CSV for 2026-11-30. It records a successful `scheduled` event at 02:17:41 UTC (07:47:41 IST), cron `17 2 * * *`, outcome `ok`, 632 ms wall time and 2 ms CPU time. The export does not expose the number of deleted audit rows; the scheduled handler is being improved to emit privacy-safe structured counts for future runs.
 
 
-## Production D1 backup implementation update — 2026-12-02
+## Production D1 backup implementation update — 2026-12-02 (superseded by the recovery validation immediately below)
 
-The backup-generation and storage portion of Control 14 is now implemented and verified, but Control 14 remains at 2.5/5 under the tracker's all-or-partial scoring rule until restore has been demonstrated. PR #209 deployed the production-only encrypted D1-to-R2 workflow. The dedicated bucket `vansvriksh-d1-backups-production` has lifecycle retention (weekly 56 days; monthly and pre-migration 365 days), and the first weekly backup succeeded in GitHub Actions run #3 on 2026-12-02. The workflow encrypted the production SQL export with age, uploaded the SQL and manifest, read both objects back and verified checksums, then removed the runner's plaintext export.
+The following initial implementation note was written before the owner completed the restore rehearsal. Its partial score is superseded by the completed 5/5 Control 14 entry and recovery validation below. PR #209 deployed the production-only encrypted D1-to-R2 workflow. The dedicated bucket `vansvriksh-d1-backups-production` has lifecycle retention (weekly 56 days; monthly and pre-migration 365 days), and the first weekly backup succeeded in GitHub Actions run #3 on 2026-12-02. The workflow encrypted the production SQL export with age, uploaded the SQL and manifest, read both objects back and verified checksums, then removed the runner's plaintext export.
 
 The disposable restore rehearsal is intentionally deferred until the owner has local repository access to use the offline age private identity. No production restore has been attempted. This work remains outside the bounded Friends & Family beta-gate denominator and does not change the beta-gate score. The overall evidence score remains 95/100 until the restore control is fully evidenced under the tracker's scoring rules.
 
@@ -170,3 +170,7 @@ The owner confirmed successful completion of the local restore rehearsal for the
 ## Privacy retention policy clarification — 2026-12-02
 
 The owner confirmed that the 90-day D1 application audit retention applies to both family and platform audit records. Expired session rows and expired/revoked invitation rows are retained for operational purposes; their expiry or revocation prevents use and does not trigger physical row deletion. The seven-day session and invitation validity periods remain unchanged. The participant notes and security baseline now document the encrypted backup lifecycle (weekly 56 days; monthly and pre-migration 365 days) and the completed owner-operated recovery rehearsal. This clarification does not add a self-service account-deletion or revoke-all-sessions feature.
+
+## Historical score and evidence reconciliation note — 2026-12-02
+
+Some earlier narrative entries in this tracker preserve the state at the time they were written (including the 2026-11-25 backup deferral and pre-rehearsal Control 14 partial score). They are historical and are superseded by the current scored checklist and dated completion sections. The beta score table is maintained separately from the production-readiness action count; neither should be inferred from the other's denominator.
