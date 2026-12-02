@@ -15,7 +15,7 @@ Status checked 2026-12-02 (production D1 backup automation deployed; first encry
 - M3.3 was merged in PR #41. The Worker unit suite has since grown beyond the original 54-test baseline and now covers the principal role boundaries, invitation state transitions, identity-claim races, write-time authorization, relationship integrity, import validation and platform-admin paths. PRs #59–#70 and #73 are merged to `main`; PR #50's cross-family relationship/member-ID regressions remain part of the test evidence. The owner confirmed functional role and invitation flows. Exhaustive live sensitive-route authorization, broader cross-family tampering and identity-claim edge-case acceptance remain separate readiness items. PR #54 is merged to `main` and adds GitHub validation for production-branch changes; confirm the workflow exists on `production` for PRs targeting that branch.
 - A read-only development D1 inventory on 2026-11-22 found three private family records; two share the same display name. Any future migration must identify families by stable ID and verify owner/membership, not rely on names alone.
 - Initial friends-and-family beta data plan: start with a clean production D1 database and leave development data in development. Users can export a selected family from development and import it into a private production family. No bulk development-to-production migration is planned.
-- Current checklist progress: 15 of 27 items complete (56%). This is the completion of tracked readiness actions, not a claim that every production risk is closed. The owner has confirmed the selected-family development-to-production transfer and its resulting data/tree behavior.
+- Historical checklist count: 15 of 27 (56%), recorded before the recent backup, monitoring, edge-security and privacy-policy closures. It is stale and must not be used as the current readiness score. A reconciled denominator and score will be published after the remaining documentation milestones are reviewed.
 - Production web and API are live for controlled verification. A formal `v1.0` release is not yet approved or tagged. Deeper authorization and identity-claim edge-case checks, import/export reconciliation, rollback/release documentation and formal v1.0 approval remain tracked separately. Backup/recovery, monitoring, production edge checks and the approved privacy/lifecycle policy have recorded completion evidence in the beta tracker. The owner-confirmed role and invitation flows are recorded as tested.
 - PR #49 was merged to `production` as commit `61fcb1b`. It adds a branch-specific build guard requiring an HTTPS `VITE_API_URL` and rejecting the development API host. GitHub typecheck, tests and build passed, and the owner confirmed the Cloudflare Pages production deployment is green.
 - PR #51 makes family creation available to accounts viewing only the shared sample while preserving the sample's read-only role. PR #53 preserves biographies through workbook export/import and adds API regression coverage. Both merged to `production`; the owner has confirmed family creation and workbook export/import work in production. The owner has since confirmed a selected development-family transfer into production works as desired. The earlier PR #52 was closed as superseded.
@@ -33,11 +33,11 @@ PR #134 is the release candidate for private person portraits and the associated
 - Development Worker deployment completed with the separate dev D1/R2 bindings. The development API fallback hostname was corrected to `api-dev.vansvriksh.vtrrk.in` in App, FamilyTree and PersonPhotoManager.
 - A guarded manual production Worker workflow is prepared. It requires explicit `DEPLOY-PORTRAITS` authorization, checks that only migrations 0011 and 0012 are pending, applies those migrations, deploys the production Worker and verifies production API health.
 - **Still outstanding:** production D1 migration and Worker deployment, frontend promotion through the `production` branch, and authenticated production acceptance of upload/read/replace/delete, Viewer denial and deceased-profile immutability. Remove any controlled test portrait after acceptance.
-- This portrait release is separate from the Friends & Family beta score above. The existing production backup automation deferral remains unchanged.
+- This portrait release is separate from the Friends & Family beta score above. The production backup automation is complete; the portrait release acceptance items remain outstanding.
 
 ## Release stages
 
-The production URL and API are live, but Friends & Family invitations should wait until the safety gate below is complete. The detailed checkboxes remain the source of truth. The last recorded production-readiness count is 15/27 (56%); it is separate from the beta tracker score and has not been recalculated in this documentation refresh.
+The production URL and API are live. The detailed checkboxes below contain historical items and must be reconciled against the latest beta tracker and dated evidence sections before a new production-readiness score is published. The last recorded 15/27 count is stale.
 
 ### Before Friends & Family beta
 
@@ -59,9 +59,9 @@ The production URL and API are live, but Friends & Family invitations should wai
 ### Before full v1.0 production readiness
 
 - Finish extended authorization, identity-claim race/uniqueness, audit coverage and role-matrix testing.
-- Complete account/session lifecycle and retention cleanup decisions and implementation.
+- [x] Approve and document account/session lifecycle and retention policy. Physical deletion of expired session/invitation rows and self-service account-wide revocation are not part of the approved policy or current feature set.
 - Finish import preview, validation, duplicate handling and historical date edge-case work.
-- Close monitoring, backup/restore, release notes, rollback and formal approval gates.
+- [x] Monitoring/alerts, encrypted backup/recovery and privacy retention decisions have completion evidence in the beta tracker. Release notes, rollback review and formal v1.0 approval remain open.
 
 ## Remaining beta and v1.0 readiness
 
@@ -114,7 +114,7 @@ The separate evidence-based beta tracker records 65.0/100 as of 2026-11-25. This
 
 - PRs #59–#70 and #73 are merged to `main`. They cover identity-claim review/unlink/create, member roster and role authorization, invitation creation/revocation, person profile/lifecycle/create, relationship mutations, family deletion and transactional workbook import.
 - These merged changes include local-D1 integration tests for key write paths, race handling, uniqueness constraints and import rollback. PR #68 applies prevalidated people, relationships and audit records in one authorized D1 batch. Passing CI and local D1 tests establish repository evidence, not production promotion or live role-matrix acceptance.
-- PR #58 is merged and adds `docs/BACKUP_RECOVERY.md`. It is an operating runbook; backup destination, schedule, retention and access controls remain pending owner approval. No production SQL export or restore has been performed.
+- PR #58 added `docs/BACKUP_RECOVERY.md`. Backup destination, schedule, retention and access controls were subsequently approved and implemented through PR #209; the first encrypted export and disposable restore rehearsal are recorded below.
 - PR #71 (route-authorization findings), #72 (beta acceptance checklist), #75 (beta readiness evidence refresh) and #76 (route authorization audit refresh) are merged to `main`.
 - The refreshed route audit inventories current Worker routes and test evidence. It keeps exhaustive live role/family-isolation tests, deployed import/export reconciliation, edge-security evidence, monitoring/alerts, privacy/retention, support/rollback and explicit go/no-go outstanding.
 
@@ -135,10 +135,10 @@ The production D1 backup automation is implemented and operational. PR #209 is m
 - Separate Cloudflare credentials are configured for one-time provisioning and recurring backup operations. The recurring token has D1 Edit and Workers R2 Storage Read/Edit permissions; the provision token remains separate.
 - Age public recipient is stored as the GitHub Actions variable `BACKUP_AGE_RECIPIENT`; the owner retains the private identity in two secure copies outside GitHub.
 - First weekly production export succeeded in workflow run #3 on 2026-12-02. The SQL export was age-encrypted, the encrypted object and JSON manifest were uploaded, both were read back and checksum-verified, and the runner's plaintext export was removed.
-- The scheduled weekly workflow is configured for Sunday 02:45 UTC (08:15 IST). The first successful backup was manually triggered; the recurring schedule still needs ongoing observation.
-- **Recovery proof remains pending:** the owner does not currently have local repository access. The encrypted backup is not yet considered fully recovery-tested until it is decrypted locally and imported into a disposable D1 database with integrity and foreign-key checks. No production restore has been attempted or authorized.
+- The scheduled weekly workflow is configured for Sunday 02:45 UTC (08:15 IST). The first successful backup was manually triggered; continue observing scheduled runs as routine operations.
+- **Superseded by the recovery validation section below:** the owner subsequently confirmed successful local decryption and disposable-D1 import/validation. No production restore has been attempted or authorized.
 
-The backup-generation and storage work is therefore complete. The broader backup-and-recovery readiness item remains partially complete until the disposable restore rehearsal passes. The previously recorded 15/27 production-readiness action count has not been recalculated in this update; this evidence update does not imply formal v1.0 approval.
+The backup-generation, storage and disposable restore rehearsal are complete; Control 14 is closed as recorded below. The previously recorded 15/27 production-readiness action count has not been recalculated in this update; this evidence update does not imply formal v1.0 approval.
 
 
 ## Production D1 backup and recovery validation — 2026-12-02
