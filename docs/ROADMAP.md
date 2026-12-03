@@ -64,7 +64,7 @@ The M0–M5 milestone lists below preserve implementation history. If a historic
 ## M2.1 — Complete the core family experience
 - [ ] Refine default avatar handling across member lists, tree cards and profile views
 - [ ] Consistent gender symbols and deceased memorial marker
-- [ ] Dedicated visual relationship editor
+- [x] Focused relationship editor with clear participant labels and a live direction preview
 - [ ] Import preview, validation and duplicate-resolution workflow
 - [ ] Improve and verify date-precision handling in imports
 - [ ] Final core-workflow usability pass
