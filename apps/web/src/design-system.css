@@ -2803,3 +2803,19 @@ details[open] > .heritage-section-heading .heritage-disclosure-mark {
   object-fit: cover;
   border-radius: inherit;
 }
+
+.person-photo-preview { position: relative; overflow: visible; }
+.person-photo-memorial {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid #d3d4d1;
+  border-radius: 50%;
+  background: #73777a;
+  color: #fff;
+  font: 700 13px/1 Georgia,serif;
+}
