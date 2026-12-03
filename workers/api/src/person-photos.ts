@@ -88,20 +88,24 @@ export async function handlePersonPhoto(
         const updated=await env.DB.batch([
           env.DB.prepare("UPDATE media SET object_key=?,content_type=?,byte_size=?,metadata_json=?,uploaded_by_user_id=?,created_at=? WHERE id=? AND family_id=? AND person_id=? AND EXISTS (SELECT 1 FROM persons p WHERE p.id=? AND p.family_id=? AND p.life_status='alive') AND (EXISTS (SELECT 1 FROM family_members fm WHERE fm.family_id=? AND fm.user_id=? AND fm.role IN ('owner','admin','editor')) OR EXISTS (SELECT 1 FROM person_identity_links own WHERE own.family_id=? AND own.user_id=? AND (own.person_id=? OR EXISTS (SELECT 1 FROM relationships r WHERE r.family_id=own.family_id AND r.relationship_type IN ('biological_parent','adoptive_parent','step_parent','spouse','partner','sibling') AND ((r.from_person_id=own.person_id AND r.to_person_id=?) OR (r.to_person_id=own.person_id AND r.from_person_id=?))))))")
             .bind(objectKey,contentType,bytes.byteLength,JSON.stringify({extension:rule.extension}),actorUserId,createdAt,old.id,familyId,personId,personId,familyId,familyId,actorUserId,familyId,actorUserId,personId,personId,personId),
+          env.DB.prepare("INSERT INTO audit_logs(id,family_id,actor_user_id,entity_type,entity_id,action,change_summary,created_at) SELECT ?,?,?, 'person',?, 'person.portrait_replaced', ?, ? WHERE changes()=1")
+            .bind(uuid(),familyId,actorUserId,personId,JSON.stringify({contentType,byteSize:bytes.byteLength}),createdAt),
           env.DB.prepare("INSERT OR IGNORE INTO person_photo_cleanup(object_key,created_at) SELECT ?,? WHERE changes()=1")
             .bind(old.object_key,createdAt)
         ]);
-        if((updated[0]?.meta?.changes??0)!==1)throw new Error("photo_update_not_authorized");
+        if((updated[0]?.meta?.changes??0)!==1||(updated[1]?.meta?.changes??0)!==1)throw new Error("photo_update_or_audit_not_authorized");
         dbCommitted=true;
         await tryDeleteQueuedObject(env.DB,env.PERSON_PHOTOS,old.object_key);
       }else{
-        const inserted=await env.DB.prepare("INSERT INTO media(id,family_id,person_id,object_key,media_type,content_type,byte_size,metadata_json,uploaded_by_user_id,created_at) SELECT ?,?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM persons p WHERE p.id=? AND p.family_id=? AND p.life_status='alive') AND (EXISTS (SELECT 1 FROM family_members fm WHERE fm.family_id=? AND fm.user_id=? AND fm.role IN ('owner','admin','editor')) OR EXISTS (SELECT 1 FROM person_identity_links own WHERE own.family_id=? AND own.user_id=? AND (own.person_id=? OR EXISTS (SELECT 1 FROM relationships r WHERE r.family_id=own.family_id AND r.relationship_type IN ('biological_parent','adoptive_parent','step_parent','spouse','partner','sibling') AND ((r.from_person_id=own.person_id AND r.to_person_id=?) OR (r.to_person_id=own.person_id AND r.from_person_id=?))))))")
-          .bind(mediaId,familyId,personId,objectKey,"person_portrait",contentType,bytes.byteLength,JSON.stringify({extension:rule.extension}),actorUserId,createdAt,personId,familyId,familyId,actorUserId,familyId,actorUserId,personId,personId,personId).run();
-        if((inserted.meta?.changes??0)!==1)throw new Error("photo_insert_not_authorized");
+        const inserted=await env.DB.batch([
+          env.DB.prepare("INSERT INTO media(id,family_id,person_id,object_key,media_type,content_type,byte_size,metadata_json,uploaded_by_user_id,created_at) SELECT ?,?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM persons p WHERE p.id=? AND p.family_id=? AND p.life_status='alive') AND (EXISTS (SELECT 1 FROM family_members fm WHERE fm.family_id=? AND fm.user_id=? AND fm.role IN ('owner','admin','editor')) OR EXISTS (SELECT 1 FROM person_identity_links own WHERE own.family_id=? AND own.user_id=? AND (own.person_id=? OR EXISTS (SELECT 1 FROM relationships r WHERE r.family_id=own.family_id AND r.relationship_type IN ('biological_parent','adoptive_parent','step_parent','spouse','partner','sibling') AND ((r.from_person_id=own.person_id AND r.to_person_id=?) OR (r.to_person_id=own.person_id AND r.from_person_id=?))))))")
+            .bind(mediaId,familyId,personId,objectKey,"person_portrait",contentType,bytes.byteLength,JSON.stringify({extension:rule.extension}),actorUserId,createdAt,personId,familyId,familyId,actorUserId,familyId,actorUserId,personId,personId,personId),
+          env.DB.prepare("INSERT INTO audit_logs(id,family_id,actor_user_id,entity_type,entity_id,action,change_summary,created_at) SELECT ?,?,?, 'person',?, 'person.portrait_uploaded', ?, ? WHERE changes()=1")
+            .bind(uuid(),familyId,actorUserId,personId,JSON.stringify({contentType,byteSize:bytes.byteLength}),createdAt)
+        ]);
+        if((inserted[0]?.meta?.changes??0)!==1||(inserted[1]?.meta?.changes??0)!==1)throw new Error("photo_insert_or_audit_not_authorized");
         dbCommitted=true;
       }
-      await env.DB.prepare("INSERT INTO audit_logs(id,family_id,actor_user_id,entity_type,entity_id,action,change_summary,created_at) VALUES(?,?,?,?,?,?,?,?)")
-        .bind(uuid(),familyId,actorUserId,"person",personId,old?"person.portrait_replaced":"person.portrait_uploaded",JSON.stringify({contentType,byteSize:bytes.byteLength}),createdAt).run().catch(()=>undefined);
       return response({data:{id:old?.id??mediaId,contentType,byteSize:bytes.byteLength,createdAt}},201);
     }catch{
       if(!dbCommitted)await env.PERSON_PHOTOS.delete(objectKey).catch(()=>undefined);
@@ -116,16 +120,17 @@ export async function handlePersonPhoto(
     const media=await env.DB.prepare("SELECT id,object_key FROM media WHERE family_id=? AND person_id=? AND media_type='person_portrait' LIMIT 1")
       .bind(familyId,personId).first<{id:string;object_key:string}>();
     if(!media)return error(404,"photo_not_found","This person has no family portrait.");
+    const removedAt=new Date().toISOString();
     const deleted=await env.DB.batch([
       env.DB.prepare("DELETE FROM media WHERE id=? AND family_id=? AND person_id=? AND EXISTS (SELECT 1 FROM persons p WHERE p.id=? AND p.family_id=? AND p.life_status='alive') AND (EXISTS (SELECT 1 FROM family_members fm WHERE fm.family_id=? AND fm.user_id=? AND fm.role IN ('owner','admin','editor')) OR EXISTS (SELECT 1 FROM person_identity_links own WHERE own.family_id=? AND own.user_id=? AND (own.person_id=? OR EXISTS (SELECT 1 FROM relationships r WHERE r.family_id=own.family_id AND r.relationship_type IN ('biological_parent','adoptive_parent','step_parent','spouse','partner','sibling') AND ((r.from_person_id=own.person_id AND r.to_person_id=?) OR (r.to_person_id=own.person_id AND r.from_person_id=?))))))")
         .bind(media.id,familyId,personId,personId,familyId,familyId,actorUserId,familyId,actorUserId,personId,personId,personId),
+      env.DB.prepare("INSERT INTO audit_logs(id,family_id,actor_user_id,entity_type,entity_id,action,change_summary,created_at) SELECT ?,?,?, 'person',?,'person.portrait_removed',?,? WHERE changes()=1")
+        .bind(uuid(),familyId,actorUserId,personId,JSON.stringify({mediaType:"person_portrait"}),removedAt),
       env.DB.prepare("INSERT OR IGNORE INTO person_photo_cleanup(object_key,created_at) SELECT ?,? WHERE changes()=1")
-        .bind(media.object_key,new Date().toISOString())
+        .bind(media.object_key,removedAt)
     ]);
-    if((deleted[0]?.meta?.changes??0)!==1)return error(409,"photo_remove_unavailable","The portrait or your permissions changed. Refresh and retry.");
+    if((deleted[0]?.meta?.changes??0)!==1||(deleted[1]?.meta?.changes??0)!==1)return error(409,"photo_remove_unavailable","The portrait or your permissions changed. Refresh and retry.");
     const cleaned=await tryDeleteQueuedObject(env.DB,env.PERSON_PHOTOS,media.object_key);
-    await env.DB.prepare("INSERT INTO audit_logs(id,family_id,actor_user_id,entity_type,entity_id,action,change_summary,created_at) VALUES(?,?,?,?,?,?,?,?)")
-      .bind(uuid(),familyId,actorUserId,"person",personId,"person.portrait_removed",JSON.stringify({storageCleanupPending:!cleaned}),new Date().toISOString()).run().catch(()=>undefined);
     return response({data:{removed:true,storageCleanupPending:!cleaned}});
   }
   return error(405,"method_not_allowed","This photo operation is not supported.");
