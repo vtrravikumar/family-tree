@@ -2818,4 +2818,106 @@ details[open] > .heritage-section-heading .heritage-disclosure-mark {
   background: #73777a;
   color: #fff;
   font: 700 13px/1 Georgia,serif;
+}/* Vansvriksh consistency: transient feedback and platform console use the forest palette. */
+.recipient-invitations {
+  color: #e9e2cf !important;
+  background: linear-gradient(135deg, rgba(41,56,41,.98), rgba(32,45,34,.98)) !important;
+  border-color: rgba(190,174,125,.34) !important;
+  box-shadow: 0 14px 34px rgba(0,0,0,.2);
+}
+.recipient-invitations-heading h2,
+.recipient-invitation-copy strong {
+  color: #e9e2cf !important;
+}
+.recipient-invitations .helper-text,
+.recipient-invitations-empty,
+.recipient-invitation-copy span,
+.recipient-invitation-copy small {
+  color: #b5ad96 !important;
+}
+.recipient-invitation-count {
+  background: rgba(185,154,96,.2) !important;
+  color: #f0d9a0 !important;
+  border: 1px solid rgba(190,174,125,.28);
+}
+.recipient-invitation {
+  background: #29382a !important;
+  border-color: rgba(190,174,125,.24) !important;
+}
+.recipient-invitation button {
+  background: #536d48 !important;
+  color: #f2ecd9 !important;
+}
+.recipient-invitation button:hover:not(:disabled) {
+  background: #657f55 !important;
+}
+
+/* Short-lived sign-in and action notices should feel like part of the same app. */
+.toast-notification {
+  color: #e9e2cf !important;
+  background: #263528 !important;
+  border-color: rgba(190,174,125,.44) !important;
+  border-left-color: #b99a60 !important;
+  box-shadow: 0 14px 34px rgba(0,0,0,.38) !important;
+}
+.toast-notification.error {
+  color: #f0c2b5 !important;
+  background: #3b2926 !important;
+  border-color: rgba(201,140,126,.55) !important;
+  border-left-color: #cf806b !important;
+}
+.toast-dismiss:hover {
+  background: rgba(233,226,207,.12) !important;
+}
+
+/* Platform administration panels and tables follow the same forest/gold system. */
+.platform-shell .platform-metrics article {
+  color: #e9e2cf !important;
+  background: #243226 !important;
+  border-color: rgba(190,174,125,.30) !important;
+}
+.platform-shell .platform-metrics span,
+.platform-shell .platform-note,
+.platform-shell .platform-section-heading > span,
+.platform-shell .platform-table th,
+.platform-shell .platform-table td small,
+.platform-shell .platform-audit-list article small,
+.platform-shell .platform-audit-list article time {
+  color: #b5ad96 !important;
+}
+.platform-shell .platform-metrics strong,
+.platform-shell .platform-panel h2,
+.platform-shell .platform-section-heading h2,
+.platform-shell .platform-table td,
+.platform-shell .platform-audit-list article strong {
+  color: #e9e2cf !important;
+}
+.platform-shell .platform-panel {
+  color: #e9e2cf !important;
+  background: #252f24 !important;
+  border-color: rgba(190,174,125,.30) !important;
+}
+.platform-shell .platform-table th,
+.platform-shell .platform-table td,
+.platform-shell .platform-audit-list article {
+  border-color: rgba(190,174,125,.20) !important;
+}
+.platform-shell .platform-table tbody tr:hover {
+  background: rgba(185,154,96,.08);
+}
+.platform-shell .platform-audit-list article p {
+  color: #c5bea8 !important;
+}
+.platform-shell .support-dialog textarea {
+  color: #e9e2cf !important;
+  background: #202d22 !important;
+  border-color: rgba(190,174,125,.34) !important;
+}
+.platform-shell .support-result pre {
+  color: #e9e2cf !important;
+  background: #202d22 !important;
+}
+.platform-shell .message.error {
+  color: #f0c2b5 !important;
+  background: rgba(130,63,52,.24) !important;
 }
