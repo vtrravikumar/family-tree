@@ -52,6 +52,7 @@ The bounded Friends & Family beta gate is complete. The remaining work below is 
 - [ ] Verify production schema constraints and indexes against the checked-in migrations and expected data model.
 - [x] Confirm a selected-family development-to-production transfer preserves people, biographies, relationships, memberships/roles and rendered tree behaviour.
 - [ ] Reconcile a representative production import/export using record counts, foreign keys, memberships, roles, relationship integrity and representative tree renderings.
+  - Development-preview evidence: on 2026-12-03 the owner confirmed all eight fictional sample profiles fit in the preview tree view (PR #218). This verifies the preview layout only; production import/export reconciliation and production rendering remain open.
 - [x] Verify backend import prevalidation and atomic D1-batch rollback for malformed late rows and forced database failures (PR #68 local-D1 integration coverage).
 - [ ] Complete the remaining import UX and edge cases: user-facing preview/validation, duplicate resolution and historical date-precision handling.
 
