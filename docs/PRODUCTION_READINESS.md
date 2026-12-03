@@ -75,7 +75,8 @@ The bounded Friends & Family beta gate is complete. The remaining work below is 
 - [x] Owner reviewed the rollback runbook on 2026-12-03. No controlled application rollback rehearsal or production D1 restore was authorized or performed; either remains subject to a separate plan and approval.
 
 ### 5. Release and approval
-- [x] Prepare the v1.0 release-notes draft covering scope, known limitations, data handling and recovery expectations: [v1.0.0 draft](releases/v1.0.0-draft.md).\n- [ ] Publish the final release notes with the approved v1.0 candidate after production acceptance and owner go/no-go.
+- [x] Prepare the v1.0 release-notes draft covering scope, known limitations, data handling and recovery expectations: [v1.0.0 draft](releases/v1.0.0-draft.md).
+- [ ] Publish the final release notes with the approved v1.0 candidate after production acceptance and owner go/no-go.
 - [ ] Run the final production smoke/acceptance pass after the intended release candidate is deployed: sign-in, family access/invitations, role boundaries, tree/profile workflows, import/export, API health, monitoring and backup status.
 - [ ] Obtain explicit owner go/no-go approval for v1.0.
 - [ ] Create the v1.0 release/tag only after the approved candidate is deployed and the above required evidence is closed.
