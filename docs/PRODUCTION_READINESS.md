@@ -38,7 +38,8 @@ The bounded Friends & Family beta gate is complete. The remaining work below is 
 ### 1. Product scope and UAT
 - [x] Confirm the focused v1.0 scope: private family workspaces, Google sign-in, invitation-controlled membership, family roles, core tree/profile workflows and family data portability.
 - [x] Keep all families private. A verified Google account alone grants no family access; access to another family is only through an invitation and assigned role. Public family trees and public sharing are out of scope.
-- [ ] Complete the remaining M2.1 core-usability work: refine avatar fallbacks across lists/tree/profile views, finish consistent gender/deceased presentation, deliver a dedicated relationship editor, and complete the final core-workflow usability pass.
+- [ ] Complete the remaining M2.1 core-usability work: refine avatar fallbacks across lists/tree/profile views, finish consistent gender/deceased presentation, and complete the final core-workflow usability pass.
+  - [x] Relationship editor: participant labels and live direction preview added to the connect form and edit dialog.
 - [ ] Review Friends & Family UAT feedback; resolve all release-blocking security, privacy, data-loss and data-integrity findings before v1.0.
 
 ### 2. Security and authorization
