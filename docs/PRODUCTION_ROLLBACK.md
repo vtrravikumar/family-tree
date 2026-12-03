@@ -1,6 +1,10 @@
 # Production Rollback and Recovery Runbook
 
-Status: **Documented for owner review — no rollback or restore has been executed.** This runbook covers application releases and data recovery for the controlled production environment. It does not authorize a production change.
+Status: **Owner reviewed 2026-12-03 — no rollback rehearsal or data restore has been executed.** This runbook documents the operator procedure and separate approval boundaries; review does not authorize a production change.
+
+## Owner review — 2026-12-03
+
+The owner approved this runbook for the documented application rollback and data recovery boundaries. Approval covers the written procedures only. No production rollback, controlled rehearsal, D1 restore, or production data change has been authorized or performed by this approval.
 
 ## Production components
 
