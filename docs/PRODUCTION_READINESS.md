@@ -63,7 +63,7 @@ The bounded Friends & Family beta gate is complete. The remaining work below is 
 - [x] Deploy encrypted production D1 backup automation, private R2 storage, checksum-verified read-back, lifecycle retention and a successful disposable-D1 recovery rehearsal.
 - [ ] Observe at least one scheduled weekly backup run (the first successful export was manually triggered); investigate and remediate any missed or failed scheduled run.
 - [x] Document the production application rollback and D1 recovery decision boundaries in [PRODUCTION_ROLLBACK.md](PRODUCTION_ROLLBACK.md).
-- [ ] Complete owner review of the rollback runbook. Conduct a controlled application rollback rehearsal only if separately approved and planned; no production D1 restore is implied or authorized by this checklist.
+- [x] Owner reviewed the rollback runbook on 2026-12-03. No controlled application rollback rehearsal or production D1 restore was authorized or performed; either remains subject to a separate plan and approval.
 
 ### 5. Release and approval
 - [ ] Prepare and publish v1.0 release notes, including scope, known limitations, data handling and recovery expectations.
