@@ -164,3 +164,8 @@ The owner confirmed that the 90-day D1 application audit retention applies to bo
 ## Historical score and evidence reconciliation note — 2026-12-02
 
 Some earlier narrative entries in this tracker preserve the state at the time they were written (including the 2026-11-25 backup deferral and pre-rehearsal Control 14 partial score). They are historical and are superseded by the current scored checklist and dated completion sections. The beta score table is maintained separately from the production-readiness action count; neither should be inferred from the other's denominator.
+
+
+## Production edge verification re-run — 2026-12-03
+
+The read-only Production edge security verification workflow was manually rerun on `main` on 2026-12-03; [workflow run 47133716300](https://github.com/vtrravikumar/family-tree/actions/runs/47133716300) succeeded. TLS, production API health and D1 connectivity, `no-store` / `nosniff` response headers, credentialed CORS preflight for the approved production origin, no CORS grant to an unapproved origin, and server-side rejection of an unapproved-origin POST all passed. The workflow used no authenticated session and did not read family records, export data, mutate production data, change secrets or deploy resources. This repeats the edge evidence only; it does not complete the separate v1.0 authenticated application smoke/acceptance checklist.
