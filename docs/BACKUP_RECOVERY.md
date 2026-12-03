@@ -117,6 +117,13 @@ Keep the age private identity offline. Perform this from a trusted local machine
 
 A production restore is a separate change with separate approval. Prepare a recovery plan, confirm the exact target database ID, create and validate a new recovery database where feasible, and plan a controlled cutover. Never import a backup SQL file directly into the live production database as an exploratory action.
 
+## Backup execution evidence — 2026-12-03
+
+- R2 bucket provisioning succeeded on 2026-12-01 in [workflow run 46674654341](https://github.com/vtrravikumar/family-tree/actions/runs/46674654341).
+- The first manual backup attempt on 2026-12-02, [workflow run 46819740268](https://github.com/vtrravikumar/family-tree/actions/runs/46819740268), failed at the production D1 export step with Cloudflare API authentication error 10000. Encryption and upload steps were skipped; runner cleanup succeeded.
+- The manual rerun, [workflow run 46820695426](https://github.com/vtrravikumar/family-tree/actions/runs/46820695426), succeeded. D1 export, age encryption, manifest creation, R2 upload, read-back checksum verification and plaintext cleanup all passed. This was a manual `workflow_dispatch` run, not a scheduled run.
+- No scheduled execution appears in workflow history as of 2026-12-03. The configured schedule is Sundays at 02:45 UTC (08:15 IST); the next expected run is 2026-12-06 at 02:45 UTC. Keep the scheduled-run readiness item open until a scheduled run succeeds and is reviewed.
+
 ## Safety rules
 
 - Never store plaintext SQL exports, private age identities, API tokens or family data in GitHub.
