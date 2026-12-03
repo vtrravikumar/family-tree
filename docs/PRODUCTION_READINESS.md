@@ -43,6 +43,11 @@ The bounded Friends & Family beta gate is complete. The remaining work below is 
   - [x] Gender labels/symbols and deceased memorial cues are consistent across profiles (PR #237).
   - [x] Relationship editor provides participant labels and a live direction preview in the connect form and edit dialog (PR #238).
 - [ ] Review Friends & Family UAT feedback; resolve all release-blocking security, privacy, data-loss and data-integrity findings before v1.0.
+  - Owner-reported feedback reviewed on 2026-12-03 (this does not substitute for invited-family UAT):
+    - The sample family has eight profiles and fits in preview; the 57-profile count belongs to the separate Raman family, so this was not a sample-tree truncation issue (owner confirmation; PR #218).
+    - Relationship choices were aligned across profile creation and generation connections (PR #215). The tree now distinguishes spouse/partner from parent/child with gold heart and silver diamond markers, using equal line thickness (PRs #233–#235).
+    - Avatar fallback and consistent gender/memorial presentation were addressed (PRs #236–#237); relationship direction and editing feedback were addressed in PRs #238 and #240.
+  - The repository currently has no open GitHub issues, and no invited-family feedback submission is recorded in the tracked UAT notes. Keep this gate open until feedback received through the documented support route is reviewed; do not infer that no external reports exist.
 
 ### 2. Security and authorization
 - [x] Complete the bounded-beta authorization evidence standard: route inventory, role-boundary and write-time authorization regressions, identity-claim race/uniqueness/self-review coverage, and cross-family resource-ID negative tests are recorded in the beta tracker.
