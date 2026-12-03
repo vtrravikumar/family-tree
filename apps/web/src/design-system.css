@@ -2780,3 +2780,26 @@ details[open] > .heritage-section-heading .heritage-disclosure-mark {
   color: #c9e4f3 !important;
   border-color: rgba(190,174,125,.5) !important;
 }
+.avatar-face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.avatar-face .avatar-fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+.avatar-face img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
