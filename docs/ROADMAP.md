@@ -4,7 +4,7 @@ This roadmap reflects the agreed focused production v1 scope. Professional UI/UX
 
 ## Release roadmap: Friends & Family beta to v1.0
 
-Status: 2026-12-02. Production web and API are deployed. The Friends & Family beta evidence tracker is complete at 100/100 overall and 95/95 for the beta gate (Control 14 is excluded from the beta denominator but is itself complete). The beta gate is ready for the owner-approved gradual UAT process; this does not mean formal v1.0 is ready or approved. The authoritative remaining v1.0 tasks and release gate are maintained in [Production Readiness](PRODUCTION_READINESS.md).
+Status: 2026-12-03. Production web and API are deployed. The Friends & Family beta evidence tracker is complete at 100/100 overall and 95/95 for the beta gate (Control 14 is excluded from the beta denominator but is itself complete). The beta gate is ready for the owner-approved gradual UAT process; this does not mean formal v1.0 is ready or approved. The authoritative remaining v1.0 tasks and release gate are maintained in [Production Readiness](PRODUCTION_READINESS.md).
 
 ### Gate 1 — bounded Friends & Family beta readiness (complete)
 

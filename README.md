@@ -10,7 +10,7 @@ A collaborative family heritage platform. Product branding is intentionally unde
 - Development changes are validated on the `preview` branch before promotion to `main` for production. A green CI run is not, by itself, approval to promote or evidence that a production deployment occurred.
 - Family workspaces remain private. Access is granted through explicit invitations to authenticated Google accounts; Google sign-in alone does not grant access to a family.
 - The shared sample family is fictional and read-only. Connected-family access is Viewer-only, explicitly approved by the destination family, and non-transitive.
-- Backup/recovery operating procedures remain a tracked production-readiness backlog item. The beta milestone does not imply that full disaster recovery is complete.
+- Production backup automation, encrypted storage, retention, checksum-verified read-back and a disposable restore rehearsal are complete. Continue observing scheduled runs and periodically rehearse recovery; any production restore remains separately approved.
 - The product is branded **Vansvriksh**. The repository remains named `family-tree`; `api.vtrrk.in` belongs to TweetPilot and must remain untouched.
 
 ## Repository layout
