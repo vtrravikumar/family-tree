@@ -787,8 +787,9 @@ async function api(request: Request, env: Env, url: URL): Promise<Response> {
     const familyAdmin=role==="owner"||role==="admin",platformImport=superAdmin&&!familyAdmin;
     if(!familyAdmin&&!platformImport)return fail(role?403:404,"forbidden","Only a family owner, admin or explicitly authorized Super Admin can import family records.");
     const input=await body(request);
-    if (input?.confirmed !== true || input?.confirmDeceasedRecords !== true || !Array.isArray(input.people))
-      return fail(400,"confirmation_required","Confirm the import and deceased records before proceeding.");
+    const previewOnly=input?.preview===true;
+    if ((!previewOnly&&(input?.confirmed !== true || input?.confirmDeceasedRecords !== true)) || !Array.isArray(input.people))
+      return fail(400,"confirmation_required","Preview the workbook or confirm the import and deceased records before proceeding.");
     const importReason=typeof input.reason==="string"?input.reason.trim():"";
     if(platformImport&&(importReason.length<12||importReason.length>500))return fail(400,"support_reason_required","Provide a clear import reason (12–500 characters).");
     if (input.people.length > 100) return fail(400,"import_too_large","Import exceeds the supported record limit.");
@@ -970,6 +971,7 @@ async function api(request: Request, env: Env, url: URL): Promise<Response> {
     }
 
     if(importWrites.length+1>900)return fail(400,"import_too_large","Import contains too many records or relationships for one atomic operation.");
+    if(previewOnly)return json({data:{peopleCreated:created.length,peopleMatched:matched.length,peopleUpdated:updated.length,relationshipsToAdd:relationshipResultIndexes.length,relationshipsConsidered:relationshipInputs.length,relationshipsSkipped,relationshipsSkippedByReason:skippedByReason,skippedRelationshipDetails}});
     const statements=[guard,...importWrites];
     try{
       const results=await env.DB.batch(statements);
