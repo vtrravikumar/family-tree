@@ -81,7 +81,7 @@ The bounded Friends & Family beta gate is complete. The remaining work below is 
   - [x] Read-only production edge portion rerun on 2026-12-03: GitHub Actions run [#47133716300](https://github.com/vtrravikumar/family-tree/actions/runs/47133716300) passed TLS, production API/D1 health, security headers and CORS checks. It used no authenticated session or family data.
   - [x] Read-only production application smoke on 2026-12-03 using the existing authenticated session and shared sample family: the family dashboard loaded, the tree rendered eight profile nodes, and selecting a sample profile opened its details panel. The profile panel exposed no edit or delete actions. This verifies the sample Viewer path only; no private family was opened, no invitation was accepted, and no production data was changed or exported.
   - The checks above do not constitute full production acceptance. No fresh sign-in, role matrix, invitation flow, production write, or export was performed.
-- [ ] Obtain explicit owner go/no-go approval for v1.0.
+- [x] Owner go/no-go (2026-12-03): approve v1.0.0 for release, accepting the documented waivers and unverified evidence. This approval does not convert the full production smoke, production import/export round-trip, scheduled-run observation or page-level integrity check into verified results.
 - [ ] Create the v1.0 release/tag only after the approved candidate is deployed, owner go/no-go is recorded, and required evidence or explicit waivers are documented.
 
 ### Explicitly deferred from v1.0
