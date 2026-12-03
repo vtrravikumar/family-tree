@@ -1,6 +1,6 @@
 # Friends & Family Beta — Privacy, Support and Incident Notes
 
-**Status: Draft for owner review — not yet an approved public privacy policy.**  
+**Status: Owner-approved participant-facing beta privacy and support note; not a formal compliance certification.**
 **Scope:** Controlled Friends & Family beta. This short note is intended to make the beta's data handling and support expectations understandable without claiming a formal compliance certification.
 
 ## 1. What the beta does
@@ -46,19 +46,20 @@ Family information is intended to be visible only to members authorized for that
 - Owner/Admin member removal deletes the family-membership row and writes an audit event. Subsequent family access is governed by current family membership, so this removes that user's access to that family; it does not delete the user's Google identity or membership in other families.
 - A family can be deleted through the family DELETE API only by its current Owner. The request must include explicit confirmation, and the database write rechecks Owner authority at mutation time. This is an in-app capability; it is not an account-deletion operation.
 
-These are implementation observations, not a substitute for owner approval of the participant-facing wording or a live acceptance test.
+These are implementation observations. They do not replace live acceptance testing in the intended environment.
 
 ### Approved beta policies and remaining evidence
 
 | Topic | Proposed beta expectation | Approval / evidence |
 |---|---|---|
-| Session expiry and logout | State that sessions expire after seven days and users can sign out to invalidate the current session. Advise signing out on shared devices. | Source and regression-test review completed; owner to approve participant-facing wording. |
+| Session expiry and logout | State that sessions expire after seven days and users can sign out to invalidate the current session. Advise signing out on shared devices. | Owner-approved participant-facing wording on 2026-11-26; no revoke-all-sessions feature is claimed. |
 | Invitation expiry and revocation | Invitations expire after seven days, are single-use and may be revoked by a family Owner/Admin while pending. | Implemented behaviour; retain regression coverage. |
-| Member access removal | Owner/Admin can remove a member; removal ends that member's access to that family on subsequent requests. | Source and regression-test review completed; owner to approve wording. |
+| Member access removal | Owner/Admin can remove a member; removal ends that member's access to that family on subsequent requests. | Owner-approved participant-facing wording on 2026-11-26; source and regression-test review completed. |
 | Account deletion | No self-service account-deletion flow exists. During beta, requests go to **vtr.ravikumar@gmail.com** and are handled manually by the owner. Verify the requester; inventory all family memberships and ownership; never delete a shared family solely because its owner requests account deletion. Resolve each owned family first through an agreed continuity/ownership decision. Revoke sessions and remove access only after those decisions. Review identity and audit references before any account-level deletion; do not promise immediate deletion. | Owner approved this manual owner-reviewed policy on 2026-11-25. This is an operator workflow, not an implemented self-service endpoint. If ownership cannot be resolved using a verified capability, pause and explain the dependency. |
 | Family deletion | A current family Owner can delete a family in the app after explicit confirmation. For help or a family-deletion request, contact **vtr.ravikumar@gmail.com**. Explain that deletion is a destructive family-level action, separate from deleting a Google account. | Owner-only API enforcement and explicit-confirmation requirement verified in source. Email contact route approved. Do not promise recovery or a deletion/backup retention period; backup and audit implications remain subject to the separate operational decisions. |
-| Application audit logs (D1 audit_logs) | Retain for 90 days; automatically delete older application audit rows daily. | Owner approved 90 days on 2026-11-25. Scheduled cleanup code and automated tests are included in this change; deployment and first scheduled-run evidence remain pending. |
-| Cloudflare invocation/observability logs | Platform-managed invocation logs are separate from application audit rows. This policy does not change Cloudflare platform retention, sampling or billing settings. | Governed separately in Cloudflare; this application cleanup does not change them. |\n| Backups | Backup destination, access, schedule and retention remain subject to the separate backup approval and recovery evidence. | Deferred operational item; do not imply complete backup coverage. |
+| Application audit logs (D1 audit_logs) | Retain for 90 days; automatically delete older application audit rows daily. | Owner approved 90 days on 2026-11-25. Cleanup is deployed; a successful production scheduled execution was observed on 2026-11-30. |
+| Cloudflare invocation/observability logs | Platform-managed invocation logs are separate from application audit rows. Retention, sampling and billing remain separate Cloudflare settings. | Owner-approved participant wording does not set Cloudflare log retention; retention/minimization remains open. |
+| Backups | Encrypted weekly D1 backups are stored in a private R2 bucket; a portable SQL export was restored and validated in disposable D1 on 2026-12-02. The backup is a recovery aid, not a promise of zero data loss or a complete disaster-recovery service. | Backup and restore evidence is recorded in `BACKUP_RECOVERY.md`. Token scope, named operator and approval path remain open. |
 
 
 ### Manual account-deletion handling during beta
@@ -73,7 +74,7 @@ This is an owner-operated request workflow; the application has no self-service 
 6. Review remaining identity-claim and audit references. Application audit rows are retained only within the approved 90-day window unless a separately approved legal/security hold applies.
 7. Do not claim full account deletion until a separately reviewed and tested account-level deletion procedure exists. Tell the requester exactly what was completed and what remains.
 
-No production account, family, membership or audit data is changed by this policy documentation or by adding the scheduled cleanup code. Once deployed, the job deletes only D1 audit_logs rows older than 90 days; Cloudflare platform invocation logs are outside its scope.
+No production account, family, membership or audit data is changed by this policy documentation. The scheduled job deletes only D1 `audit_logs` rows older than 90 days; its first successful production execution was observed on 2026-11-30. Cloudflare platform invocation logs are outside its scope.
 
 ## 6. Beta participant guidance
 
@@ -114,10 +115,10 @@ Production D1 export/restore, migrations, secret changes, resource provisioning 
 Before using this document as the beta-facing privacy/support note, the owner must:
 
 - [x] Verify the seven-day absolute session expiry, server-side logout invalidation and cookie clearing in source/tests.
-- [x] Verify invitation expiry/revocation and member removal behaviour in source/tests; owner approval of participant-facing wording remains pending.
+- [x] Verify invitation expiry/revocation and member removal behaviour in source/tests; participant-facing wording approved 2026-11-26.
 - [x] Set the account- and family-deletion request email route to vtr.ravikumar@gmail.com. Account-deletion processing and family-record ownership implications remain to be defined.
 - [x] Owner approved 90-day retention for application D1 audit rows; scheduled cleanup code and tests are included. Cloudflare platform invocation-log retention remains separate.
 - [x] Set the beta support route: WhatsApp with the owner; email fallback plus account- and family-deletion requests at vtr.ravikumar@gmail.com.
-- [ ] Review the wording against the deployed service and approve publication.
+- [x] Review the wording against the deployed service and approve participant-facing beta use (2026-11-26).
 
-The 90-day application audit retention and manual owner-reviewed account-deletion policy are approved. Keep this file labelled as a draft until scheduled cleanup is deployed and verified and the owner completes the participant-facing wording review.
+The 90-day application audit retention, manual owner-reviewed account-deletion policy and participant-facing wording are approved. Production scheduled cleanup completed successfully on 2026-11-30. Cloudflare invocation-log retention/minimization, platform audit retention, and expired session/invitation-row cleanup remain separate operational decisions.

@@ -49,11 +49,11 @@ The bounded Friends & Family beta gate is complete. The remaining work below is 
 
 ### 3. Production data and portability
 - [x] Apply and verify the current production schema baseline through migrations 0001–0015 (Wrangler reported no migrations pending; owner confirmed this baseline on 2026-12-03).
-- [ ] Verify production schema constraints and indexes against the checked-in migrations and expected data model.
+- [x] Verify production schema constraints and indexes against the checked-in migrations and expected data model.
 - [x] Confirm a selected-family development-to-production transfer preserves people, biographies, relationships, memberships/roles and rendered tree behaviour.
 - [ ] Reconcile a representative production import/export using record counts, foreign keys, memberships, roles, relationship integrity and representative tree renderings.
   - Development-preview evidence: on 2026-12-03 the owner confirmed all eight fictional sample profiles fit in the preview tree view (PR #218). This verifies the preview layout only.
-  - Read-only production audit on 2026-12-03 found one sample family, eight profiles, twelve relationships and five memberships (one owner, four viewers). Relationship-type counts match the canonical fixture; foreign-key check returned no rows; sample endpoint/self-link, parent-cycle, owner-membership and date-field diagnostics were all zero. Wrangler denied `PRAGMA integrity_check` with `SQLITE_AUTH`, so database page integrity remains unverified. No production export/import was performed; production rendering and the end-to-end import/export reconciliation remain open.
+  - Read-only schema inventory on 2026-12-03 matched all 22 migration-managed application tables and all 24 named indexes, with no missing or unexpected indexes; invitation actor columns and the expected partial unique indexes were present. The audit found one sample family, eight profiles, twelve relationships and five memberships (one owner, four viewers). Relationship-type counts match the canonical fixture; foreign-key check returned no rows; sample endpoint/self-link, parent-cycle, owner-membership and date-field diagnostics were all zero. Wrangler denied `PRAGMA integrity_check` with `SQLITE_AUTH`, so database page integrity remains unverified. No production export/import was performed; production rendering and the end-to-end import/export reconciliation remain open.
 - [x] Verify backend import prevalidation and atomic D1-batch rollback for malformed late rows and forced database failures (PR #68 local-D1 integration coverage).
 - [ ] Complete the remaining import UX and edge cases: user-facing preview/validation, duplicate resolution and historical date-precision handling.
 

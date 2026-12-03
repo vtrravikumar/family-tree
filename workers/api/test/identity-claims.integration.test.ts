@@ -144,6 +144,31 @@ async function importFamilyWithRelationship() {
   );
 }
 
+async function importParentCycle(firstType: string, secondType = firstType) {
+  return SELF.fetch(
+    `https://vansvriksh.test/v1/families/${FAMILY_ID}/import`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${API_TOKEN}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        confirmed: true,
+        confirmDeceasedRecords: true,
+        people: [
+          { key: "00000000-0000-4000-8000-000000000004", givenName: "Cycle Person A" },
+          { key: "00000000-0000-4000-8000-000000000005", givenName: "Cycle Person B" },
+        ],
+        relationships: [
+          { from: "00000000-0000-4000-8000-000000000004", to: "00000000-0000-4000-8000-000000000005", type: firstType },
+          { from: "00000000-0000-4000-8000-000000000005", to: "00000000-0000-4000-8000-000000000004", type: secondType },
+        ],
+      }),
+    },
+  );
+}
+
 async function importWithForcedDatabaseFailure() {
   return SELF.fetch(
     `https://vansvriksh.test/v1/families/${FAMILY_ID}/import`,
@@ -516,6 +541,63 @@ describe("identity claim review against local D1", () => {
     expect(body.data.relationshipsCreated).toBe(1);
     expect(body.data.relationshipsSkipped).toBe(1);
     expect(count?.count).toBe(1);
+  });
+
+  it.each(["adoptive_parent", "step_parent"])("skips an imported %s ancestry cycle", async (relationshipType) => {
+    const response = await importParentCycle(relationshipType);
+
+    expect(response.status).toBe(200);
+    const body = await response.json() as { data: { relationshipsCreated: number; relationshipsSkipped: number; relationshipsSkippedByReason: Record<string, number> } };
+    const count = await env.DB.prepare(
+      "SELECT COUNT(*) AS count FROM relationships WHERE family_id=? AND relationship_type=?",
+    ).bind(FAMILY_ID, relationshipType).first<{ count: number }>();
+
+    expect(body.data.relationshipsCreated).toBe(1);
+    expect(body.data.relationshipsSkipped).toBe(1);
+    expect(body.data.relationshipsSkippedByReason.would_create_ancestry_cycle).toBe(1);
+    expect(count?.count).toBe(1);
+  });
+
+  it("treats adoptive and step-parent edges as one ancestry graph during import", async () => {
+    const response = await importParentCycle("adoptive_parent", "step_parent");
+
+    expect(response.status).toBe(200);
+    const body = await response.json() as { data: { relationshipsCreated: number; relationshipsSkipped: number; relationshipsSkippedByReason: Record<string, number> } };
+    const count = await env.DB.prepare(
+      "SELECT COUNT(*) AS count FROM relationships WHERE family_id=? AND relationship_type IN ('adoptive_parent','step_parent')",
+    ).bind(FAMILY_ID).first<{ count: number }>();
+
+    expect(body.data.relationshipsCreated).toBe(1);
+    expect(body.data.relationshipsSkipped).toBe(1);
+    expect(body.data.relationshipsSkippedByReason.would_create_ancestry_cycle).toBe(1);
+    expect(count?.count).toBe(1);
+  });
+
+  it("checks imported adoptive and step-parent edges against existing ancestry", async () => {
+    const timestamp = "2026-11-24T00:00:00.000Z";
+    const personA = "00000000-0000-4000-8000-000000000004";
+    const personB = "00000000-0000-4000-8000-000000000005";
+    await run(
+      "INSERT INTO persons(id,family_id,given_name,created_at,updated_at) VALUES(?,?,?,?,?),(?,?,?,?,?)",
+      [personA, FAMILY_ID, "Cycle Person A", timestamp, timestamp, personB, FAMILY_ID, "Cycle Person B", timestamp, timestamp],
+    );
+    await run(
+      "INSERT INTO relationships(id,family_id,from_person_id,to_person_id,relationship_type,created_at) VALUES(?,?,?,?,?,?)",
+      ["existing-adoptive-edge", FAMILY_ID, personB, personA, "adoptive_parent", timestamp],
+    );
+
+    const response = await importParentCycle("step_parent");
+
+    expect(response.status).toBe(200);
+    const body = await response.json() as { data: { relationshipsCreated: number; relationshipsSkipped: number; relationshipsSkippedByReason: Record<string, number> } };
+    const count = await env.DB.prepare(
+      "SELECT COUNT(*) AS count FROM relationships WHERE family_id=? AND relationship_type IN ('adoptive_parent','step_parent')",
+    ).bind(FAMILY_ID).first<{ count: number }>();
+
+    expect(body.data.relationshipsCreated).toBe(1);
+    expect(body.data.relationshipsSkipped).toBe(1);
+    expect(body.data.relationshipsSkippedByReason.would_create_ancestry_cycle).toBe(1);
+    expect(count?.count).toBe(2);
   });
 
   it("imports people, relationships and audit records in one local D1 batch", async () => {
