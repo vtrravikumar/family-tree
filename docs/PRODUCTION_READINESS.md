@@ -76,13 +76,13 @@ The bounded Friends & Family beta gate is complete. The remaining work below is 
 
 ### 5. Release and approval
 - [x] Prepare the v1.0 release-notes draft covering scope, known limitations, data handling and recovery expectations: [v1.0.0 draft](releases/v1.0.0-draft.md).
-- [ ] Publish the final release notes with the approved v1.0 candidate after production acceptance and owner go/no-go.
-- [ ] Run the final production smoke/acceptance pass after the intended release candidate is deployed: sign-in, family access/invitations, role boundaries, tree/profile workflows, API health, monitoring and backup status. Production import/export reconciliation is excluded by the owner waiver under item 3 and is not required for this gate.
+- [ ] Publish the final release notes with the approved v1.0 candidate after owner go/no-go.
+- [x] Owner waiver (2026-12-03): remove the full final production smoke/acceptance pass as a v1.0 release gate. Full acceptance evidence remains incomplete; the edge and sample Viewer checks below are partial evidence only. This waiver does not confirm fresh sign-in, role-specific family access, invitation flows, or release-candidate acceptance. Production import/export reconciliation is separately excluded by the owner waiver under item 3.
   - [x] Read-only production edge portion rerun on 2026-12-03: GitHub Actions run [#47133716300](https://github.com/vtrravikumar/family-tree/actions/runs/47133716300) passed TLS, production API/D1 health, security headers and CORS checks. It used no authenticated session or family data.
   - [x] Read-only production application smoke on 2026-12-03 using the existing authenticated session and shared sample family: the family dashboard loaded, the tree rendered eight profile nodes, and selecting a sample profile opened its details panel. The profile panel exposed no edit or delete actions. This verifies the sample Viewer path only; no private family was opened, no invitation was accepted, and no production data was changed or exported.
-  - [ ] Remaining production acceptance: verify role-specific family access and invitation flows, the applicable tree/profile workflows for each role, monitoring and backup status against the intended release candidate. This smoke did not perform a fresh sign-in, any write, or a production export; see the owner waiver under item 3.
+  - The checks above do not constitute full production acceptance. No fresh sign-in, role matrix, invitation flow, production write, or export was performed.
 - [ ] Obtain explicit owner go/no-go approval for v1.0.
-- [ ] Create the v1.0 release/tag only after the approved candidate is deployed and the above required evidence is closed.
+- [ ] Create the v1.0 release/tag only after the approved candidate is deployed, owner go/no-go is recorded, and required evidence or explicit waivers are documented.
 
 ### Explicitly deferred from v1.0
 - Private person photo upload/portrait management (migrations 0011–0012 are applied; feature acceptance remains deferred).
