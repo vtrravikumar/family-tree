@@ -42,7 +42,12 @@ The bounded Friends & Family beta gate is complete. The remaining work below is 
   - [x] Avatar fallbacks work across the directory, tree cards and profile portraits (PR #236).
   - [x] Gender labels/symbols and deceased memorial cues are consistent across profiles (PR #237).
   - [x] Relationship editor provides participant labels and a live direction preview in the connect form and edit dialog (PR #238).
-- [ ] Review Friends & Family UAT feedback; resolve all release-blocking security, privacy, data-loss and data-integrity findings before v1.0.
+- [x] Review Friends & Family UAT feedback received to date; no release-blocking findings were reported in the feedback summarized on 2026-12-03.
+  - Three family members reported positive feedback on ease of use, detail, and Google sign-in. They also liked photo addition.
+  - A PDF printout of the tree was requested; keep it in the backlog, outside the current v1.0 presentation-export scope.
+  - Place-of-birth fields and editing immediate first-level relationships were already incorporated.
+  - The previously reported relationship-choice mismatch and similar-looking spouse/parent connectors were corrected (PRs #215 and #233–#235); avatar/memorial cues and relationship editing were also addressed (PRs #236–#240).
+  - Continue the gradual UAT and triage any new reports before v1.0. Portrait/photo rollout remains outside formal v1.0 scope under the existing decision.
   - Owner-reported feedback reviewed on 2026-12-03 (this does not substitute for invited-family UAT):
     - The sample family has eight profiles and fits in preview; the 57-profile count belongs to the separate Raman family, so this was not a sample-tree truncation issue (owner confirmation; PR #218).
     - Relationship choices were aligned across profile creation and generation connections (PR #215). The tree now distinguishes spouse/partner from parent/child with gold heart and silver diamond markers, using equal line thickness (PRs #233–#235).

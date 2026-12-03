@@ -78,6 +78,9 @@ The dated engineering notes above are historical evidence. The current scored ch
 The bounded beta gate is complete. Remaining work is no longer beta scoring work; it belongs to UAT operations and the separate v1.0 production-readiness gate.
 
 ### Friends & Family UAT
+
+**Feedback review — 2026-12-03:** Three family members reported positive feedback on ease of use, information detail, Google sign-in and photo addition. The PDF tree printout request is retained in the deferred export backlog. Place-of-birth fields, first-level relationship editing, the relationship-choice mismatch and tree connector styling have been addressed. No release-blocking finding was reported in the summary reviewed; continue gradual invitations and triage new feedback as it arrives.
+
 1. Continue the owner-approved, gradual, manual invitation sequence; do not use bulk invitations.
 2. Collect feedback on role behaviour, family isolation, invitations, identity claims, import/export and usability.
 3. Triage defects, prioritize security/data-integrity issues, and add regression tests for confirmed defects.
