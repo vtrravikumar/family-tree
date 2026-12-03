@@ -161,4 +161,4 @@ A production restore is a separate change with separate approval. Prepare a reco
 - [x] First production D1 export encrypted, uploaded and read-back checksum verified.
 - [x] First disposable D1 restore rehearsal completed and owner-confirmed validation passed.
 - [x] Owner is the production decision-maker; support/incident contact is WhatsApp with email fallback at vtr.ravikumar@gmail.com. Application/data rollback approval is described in [PRODUCTION_ROLLBACK.md](PRODUCTION_ROLLBACK.md).
-- [ ] Decide whether to add an independent second cloud copy; the current design uses R2 plus seven-day D1 Time Travel.
+- [x] Owner decision (2026-12-03): no independent second cloud copy for the current controlled beta; retain the private encrypted R2 backups plus seven-day D1 Time Travel. Revisit if recovery objectives or risk change.
