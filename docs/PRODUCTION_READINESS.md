@@ -75,8 +75,8 @@ The bounded Friends & Family beta gate is complete. The remaining work below is 
 - [x] Owner reviewed the rollback runbook on 2026-12-03. No controlled application rollback rehearsal or production D1 restore was authorized or performed; either remains subject to a separate plan and approval.
 
 ### 5. Release and approval
-- [x] Prepare the v1.0 release-notes draft covering scope, known limitations, data handling and recovery expectations: [v1.0.0 draft](releases/v1.0.0-draft.md).
-- [ ] Publish the final release notes with the approved v1.0 candidate after owner go/no-go.
+- [x] Prepare final v1.0 release-note text covering scope, known limitations, data handling and recovery expectations: [v1.0.0 release notes](releases/v1.0.0-draft.md). The text is ready for review but is not a published release announcement.
+- [ ] Publish the final release notes with the approved v1.0 candidate after explicit owner go/no-go.
 - [x] Owner waiver (2026-12-03): remove the full final production smoke/acceptance pass as a v1.0 release gate. Full acceptance evidence remains incomplete; the edge and sample Viewer checks below are partial evidence only. This waiver does not confirm fresh sign-in, role-specific family access, invitation flows, or release-candidate acceptance. Production import/export reconciliation is separately excluded by the owner waiver under item 3.
   - [x] Read-only production edge portion rerun on 2026-12-03: GitHub Actions run [#47133716300](https://github.com/vtrravikumar/family-tree/actions/runs/47133716300) passed TLS, production API/D1 health, security headers and CORS checks. It used no authenticated session or family data.
   - [x] Read-only production application smoke on 2026-12-03 using the existing authenticated session and shared sample family: the family dashboard loaded, the tree rendered eight profile nodes, and selecting a sample profile opened its details panel. The profile panel exposed no edit or delete actions. This verifies the sample Viewer path only; no private family was opened, no invitation was accepted, and no production data was changed or exported.
