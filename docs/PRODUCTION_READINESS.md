@@ -79,7 +79,8 @@ The bounded Friends & Family beta gate is complete. The remaining work below is 
 - [ ] Publish the final release notes with the approved v1.0 candidate after production acceptance and owner go/no-go.
 - [ ] Run the final production smoke/acceptance pass after the intended release candidate is deployed: sign-in, family access/invitations, role boundaries, tree/profile workflows, import/export, API health, monitoring and backup status.
   - [x] Read-only production edge portion rerun on 2026-12-03: GitHub Actions run [#47133716300](https://github.com/vtrravikumar/family-tree/actions/runs/47133716300) passed TLS, production API/D1 health, security headers and CORS checks. It used no authenticated session or family data.
-  - [ ] Authenticated sign-in, role-specific family access, tree/profile acceptance and the remaining release-candidate flows are not yet verified by this run. No production family export or write was performed; see the known round-trip evidence waiver under item 3.
+  - [x] Read-only production application smoke on 2026-12-03 using the existing authenticated session and shared sample family: the family dashboard loaded, the tree rendered eight profile nodes, and selecting a sample profile opened its details panel. The profile panel exposed no edit or delete actions. This verifies the sample Viewer path only; no private family was opened, no invitation was accepted, and no production data was changed or exported.
+  - [ ] Remaining production acceptance: verify role-specific family access and invitation flows, the applicable tree/profile workflows for each role, monitoring and backup status against the intended release candidate. This smoke did not perform a fresh sign-in, any write, or a production export; see the owner waiver under item 3.
 - [ ] Obtain explicit owner go/no-go approval for v1.0.
 - [ ] Create the v1.0 release/tag only after the approved candidate is deployed and the above required evidence is closed.
 
