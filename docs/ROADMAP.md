@@ -65,8 +65,8 @@ The M0–M5 milestone lists below preserve implementation history. If a historic
 - [x] Refine default avatar handling across member lists, tree cards and profile views (PR #236)
 - [x] Consistent gender symbols and deceased memorial marker across directory, tree and profile views (PR #237)
 - [x] Focused relationship editor with clear participant labels and a live direction preview (PR #238)
-- [ ] Import preview, validation and duplicate-resolution workflow
-- [ ] Improve and verify date-precision handling in imports
+- [x] Import preview, validation and duplicate-resolution workflow (PR #245)
+- [x] Preserve and validate historical date precision in imports (PR #245)
 - [x] Final core-workflow usability pass: prevent invalid self-connections and clarify partial add-person linking failures (PR #240)
 - [ ] Photo upload — explicitly deferred; not part of v1
 
