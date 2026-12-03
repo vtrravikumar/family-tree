@@ -1,7 +1,7 @@
 # Friends & Family Beta Readiness Tracker
 
 **Baseline date:** 2026-11-24  
-**Latest evidence update:** 2026-12-03 (production migration baseline through 0015 confirmed; read-only sample-family reconciliation recorded)  
+**Latest evidence update:** 2026-12-03 (production migration baseline through 0015 confirmed; read-only sample-family reconciliation recorded)
 **Scope:** The minimum safe, bounded Friends & Family beta — not full v1.0.  
 **Scoring:** 20 evidence-based controls, each worth 5 points. Complete = 5; partial = 2.5; not evidenced = 0. The score is earned points divided by 100. Automated unit and local-D1 integration tests, source review and green CI are accepted evidence for implementation/security controls when they exercise the relevant behaviour; a live production-like test is not automatically required before a bounded Friends & Family UAT.
 
