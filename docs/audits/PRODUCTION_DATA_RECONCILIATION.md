@@ -36,6 +36,7 @@ If foreign_key_check returns rows, do not share raw rowids or identifiers; repor
 ## Results — 2026-12-03
 
 - Wrangler remote migration inventory: no migrations pending; owner confirmed 0001–0015 applied.
+- Schema inventory: all 22 migration-managed application tables and 24 named indexes matched migrations 0001–0015; no missing or unexpected named indexes were found. Invitation actor columns and expected partial unique indexes were present.
 - Integrity check: remote D1 returned SQLITE_AUTH for PRAGMA integrity_check; this result is unavailable, not a pass.
 - Foreign-key check: zero violation rows.
 - Sample totals: 1 family, 8 profiles, 12 relationships, 5 memberships (1 owner, 4 viewers).

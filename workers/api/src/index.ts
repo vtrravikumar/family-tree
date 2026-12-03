@@ -25,6 +25,12 @@ const json = (data: unknown, init: ResponseInit = {}) => Response.json(data, { .
 const fail = (status: number, code: string, message: string) => json({ error: { code, message } }, { status });
 const now = () => new Date().toISOString();
 const id = () => crypto.randomUUID();
+function reportOperationalError(method: string, route: "health" | "api"): string {
+  const requestId = id();
+  // Keep logs useful for correlation while excluding exception text, URLs, headers and bodies.
+  console.error(JSON.stringify({ event: "api_request_failed", requestId, method, route }));
+  return requestId;
+}
 const isObject = (v: unknown): v is JsonObject => typeof v === "object" && v !== null && !Array.isArray(v);
 function safeEqual(a: string, b: string): boolean {
   const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
@@ -943,7 +949,7 @@ async function api(request: Request, env: Env, url: URL): Promise<Response> {
       if (fromId===toId) { skipRelationship(raw,"self_relationship_after_matching");continue; }
       const key=relationshipKey(fromId,toId,type);
       if(knownRelationshipKeys.has(key)){skipRelationship(raw,"already_exists");continue;}
-      if(type==="biological_parent"&&hasPath(toId,fromId)){skipRelationship(raw,"would_create_ancestry_cycle");continue;}
+      if(parentTypes.includes(type)&&hasPath(toId,fromId)){skipRelationship(raw,"would_create_ancestry_cycle");continue;}
       knownRelationshipKeys.add(key);
       if(parentTypes.includes(type))addParentEdge(fromId,toId);
       const rid=id();
@@ -951,10 +957,10 @@ async function api(request: Request, env: Env, url: URL): Promise<Response> {
         ? "NOT EXISTS (SELECT 1 FROM relationships r WHERE r.family_id=? AND r.relationship_type='spouse' AND ((r.from_person_id=? AND r.to_person_id=?) OR (r.from_person_id=? AND r.to_person_id=?)))"
         : "NOT EXISTS (SELECT 1 FROM relationships r WHERE r.family_id=? AND r.from_person_id=? AND r.to_person_id=? AND r.relationship_type=?)";
       const duplicateBindings=type==="spouse"?[familyId,fromId,toId,toId,fromId]:[familyId,fromId,toId,type];
-      const cycleSql=type==="biological_parent"
+      const cycleSql=parentTypes.includes(type)
         ? " AND NOT EXISTS (WITH RECURSIVE descendants(person_id) AS (SELECT to_person_id FROM relationships WHERE family_id=? AND from_person_id=? AND relationship_type IN ('biological_parent','adoptive_parent','step_parent') UNION SELECT r.to_person_id FROM relationships r JOIN descendants d ON r.from_person_id=d.person_id WHERE r.family_id=? AND r.relationship_type IN ('biological_parent','adoptive_parent','step_parent')) SELECT 1 FROM descendants WHERE person_id=?)"
         : "";
-      const cycleBindings=type==="biological_parent"?[familyId,toId,familyId,fromId]:[];
+      const cycleBindings=parentTypes.includes(type)?[familyId,toId,familyId,fromId]:[];
       const insertSql="INSERT INTO relationships(id,family_id,from_person_id,to_person_id,relationship_type,created_by_user_id,created_at) SELECT ?,?,?,?,?,?,? WHERE "+importAuthSql+" AND EXISTS (SELECT 1 FROM persons a JOIN persons b ON b.family_id=a.family_id WHERE a.id=? AND b.id=? AND a.family_id=?) AND "+duplicateSql+cycleSql;
       const resultIndex=importWrites.length+1;
       importWrites.push(env.DB.prepare(insertSql).bind(rid,familyId,fromId,toId,type,actorUserId,t,...importAuthBindings,fromId,toId,familyId,...duplicateBindings,...cycleBindings));
@@ -1237,21 +1243,27 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders });
 
     let response: Response;
+    let requestId: string | null = null;
     if (request.method === "GET" && url.pathname === "/health") {
       try {
         const result = await env.DB.prepare("SELECT 1 AS ok").first<{ok:number}>();
         response = json({status:"ok",service:"family-tree-api",environment:env.APP_ENV,database:result?.ok===1?"connected":"unavailable"});
       } catch {
+        requestId = reportOperationalError(request.method, "health");
         response = json({status:"degraded",service:"family-tree-api",environment:env.APP_ENV,database:"unavailable"},{status:503});
       }
     } else if (url.pathname.startsWith("/v1/")) {
       try { response = await api(request,env,url); }
-      catch { response = fail(500,"internal_error","The request could not be completed."); }
+      catch {
+        requestId = reportOperationalError(request.method, "api");
+        response = fail(500,"internal_error","The request could not be completed.");
+      }
     } else {
       response = fail(404,"not_found","Route not found.");
     }
     const headers = new Headers(response.headers);
     for (const [key,value] of Object.entries(corsHeaders)) headers.set(key,value);
+    if (requestId) headers.set("x-request-id", requestId);
     return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
   }
 };
