@@ -47,11 +47,12 @@ describe("private person portraits",()=>{
   });
 
   it.each(["owner","admin","editor"])("%s can upload a validated family portrait",async(role)=>{
-    const {call,objects}=setup(role);
+    const {call,objects,writes}=setup(role);
     const form=new FormData();form.set("photo",new File([jpeg],"my-private-filename.jpg",{type:"image/jpeg"}));
     const result=await call("POST","/photo",form);
     expect(result.status).toBe(201);
     expect(objects.size).toBe(1);
+    expect(writes.some(sql=>sql.includes("INSERT INTO audit_logs")&&sql.includes("person.portrait_uploaded"))).toBe(true);
     const [objectKey]=[...objects.keys()];
     expect(objectKey).toMatch(/^families\/family-1\/persons\/person-1\/portraits\/[0-9a-f-]{36}$/);
     expect(objectKey).not.toContain("my-private-filename");
@@ -162,7 +163,12 @@ describe("portrait object cleanup retries",()=>{
           }
         };
         return statement;
-      }
+      },
+    async batch(statements: {run: () => Promise<{meta:{changes:number}}> }[]){
+      const results=[];
+      for(const statement of statements)results.push(await statement.run());
+      return results;
+    }
     } as unknown as D1Database;
     const bucket={async delete(){if(shouldFail)throw new Error("simulated R2 outage");}} as unknown as R2Bucket;
 
