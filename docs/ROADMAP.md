@@ -62,12 +62,12 @@ The M0–M5 milestone lists below preserve implementation history. If a historic
 - [x] Family data Excel-compatible import/export baseline (authorization hardening remains a v1 task)
 
 ## M2.1 — Complete the core family experience
-- [ ] Refine default avatar handling across member lists, tree cards and profile views
-- [ ] Consistent gender symbols and deceased memorial marker
-- [ ] Dedicated visual relationship editor
+- [x] Refine default avatar handling across member lists, tree cards and profile views (PR #236)
+- [x] Consistent gender symbols and deceased memorial marker across directory, tree and profile views (PR #237)
+- [x] Focused relationship editor with clear participant labels and a live direction preview (PR #238)
 - [ ] Import preview, validation and duplicate-resolution workflow
 - [ ] Improve and verify date-precision handling in imports
-- [ ] Final core-workflow usability pass
+- [x] Final core-workflow usability pass: prevent invalid self-connections and clarify partial add-person linking failures (PR #240)
 - [ ] Photo upload — explicitly deferred; not part of v1
 
 ## M3.1 — Authentication, collaboration and identity

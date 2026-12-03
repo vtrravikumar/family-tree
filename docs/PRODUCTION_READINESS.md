@@ -38,8 +38,17 @@ The bounded Friends & Family beta gate is complete. The remaining work below is 
 ### 1. Product scope and UAT
 - [x] Confirm the focused v1.0 scope: private family workspaces, Google sign-in, invitation-controlled membership, family roles, core tree/profile workflows and family data portability.
 - [x] Keep all families private. A verified Google account alone grants no family access; access to another family is only through an invitation and assigned role. Public family trees and public sharing are out of scope.
-- [ ] Complete the remaining M2.1 core-usability work: refine avatar fallbacks across lists/tree/profile views, finish consistent gender/deceased presentation, deliver a dedicated relationship editor, and complete the final core-workflow usability pass.
-- [ ] Review Friends & Family UAT feedback; resolve all release-blocking security, privacy, data-loss and data-integrity findings before v1.0.
+- [x] Complete the final M2.1 core-usability work: final core-workflow usability pass completed (PR #240).
+  - [x] Avatar fallbacks work across the directory, tree cards and profile portraits (PR #236).
+  - [x] Gender labels/symbols and deceased memorial cues are consistent across profiles (PR #237).
+  - [x] Relationship editor provides participant labels and a live direction preview in the connect form and edit dialog (PR #238).
+- [x] Review Friends & Family UAT feedback received to date; no release-blocking findings were reported in the feedback summarized on 2026-12-03.
+  - Three family members reported positive feedback on ease of use, detail, and Google sign-in. They also liked photo addition.
+  - A PDF printout of the tree was requested; keep it in the backlog, outside the current v1.0 presentation-export scope.
+  - Place-of-birth fields and editing immediate first-level relationships were already incorporated.
+  - The previously reported relationship-choice mismatch and similar-looking spouse/parent connectors were corrected (PRs #215 and #233–#235); avatar/memorial cues and relationship editing were also addressed (PRs #236–#240).
+  - Continue the gradual UAT and triage any new reports before v1.0. Portrait/photo rollout remains outside formal v1.0 scope under the existing decision.
+  - The earlier owner-reported sample-tree count was clarified: the sample has eight profiles and fits in preview; the 57-profile count belongs to the separate Raman family (PR #218).
 
 ### 2. Security and authorization
 - [x] Complete the bounded-beta authorization evidence standard: route inventory, role-boundary and write-time authorization regressions, identity-claim race/uniqueness/self-review coverage, and cross-family resource-ID negative tests are recorded in the beta tracker.

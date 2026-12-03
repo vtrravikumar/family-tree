@@ -84,7 +84,7 @@ export default function PersonPhotoManager(props:Props){
   return <section className="person-photo-manager" aria-label={"Portrait for "+displayName}>
     <div className="person-photo-heading"><div><p className="eyebrow">FAMILY ARCHIVE</p><h4>Portrait</h4><p>Preserve a photograph in your family story</p></div><span className="person-photo-lock">Private family photo</span></div>
     <div className="person-photo-current">
-      <div className="person-photo-preview">{current&&!imageFailed?<img src={current} alt={displayName+" portrait"} crossOrigin={familyPhotoUrl?"use-credentials":undefined} referrerPolicy="no-referrer" onError={()=>setImageFailed(true)}/>:<span>{displayName.trim().charAt(0).toUpperCase()}</span>}</div>
+      <div className="person-photo-preview">{current&&!imageFailed?<img src={current} alt={displayName+" portrait"} crossOrigin={familyPhotoUrl?"use-credentials":undefined} referrerPolicy="no-referrer" onError={()=>setImageFailed(true)}/>:<span>{displayName.trim().charAt(0).toUpperCase()}</span>}{lifeStatus==="deceased"&&<span className="person-photo-memorial" aria-hidden="true">†</span>}</div>
       <div className="person-photo-current-copy"><strong>{displayName}</strong><small>{familyPhotoUrl?"Family portrait":googlePhotoUrl?"Linked Google profile photo":"Initials avatar"}</small>{familyPhotoUrl&&googlePhotoUrl&&<small>Google photo remains linked as a fallback</small>}</div>
     </div>
     {lifeStatus==="deceased"?<p className="person-photo-locked">This portrait is preserved and cannot be changed because this person is marked deceased.</p>:canManage?<div className="person-photo-editor">
