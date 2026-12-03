@@ -4,35 +4,32 @@ This roadmap reflects the agreed focused production v1 scope. Professional UI/UX
 
 ## Release roadmap: Friends & Family beta to v1.0
 
-Status: 2026-12-02. Production web and API are deployed for controlled verification. Production D1 backup automation is now operational; the first encrypted weekly R2 backup passed. The owner has confirmed successful local decryption and disposable D1 restore validation for this independent SQL export. The evidence-based Friends & Family beta tracker is 62.5/100; this is a beta-specific score, not v1.0 completion. Gate 1 still requires access-boundary verification, privacy/operations evidence, and bounded-beta support/go-no-go. Treat this as a controlled production environment, not yet an approved Friends & Family beta or formal v1.0 release.
+Status: 2026-12-03. Production web and API are deployed. The Friends & Family beta evidence tracker is complete at 100/100 overall and 95/95 for the beta gate (Control 14 is excluded from the beta denominator but is itself complete). The beta gate is ready for the owner-approved gradual UAT process; this does not mean formal v1.0 is ready or approved. The authoritative remaining v1.0 tasks and release gate are maintained in [Production Readiness](PRODUCTION_READINESS.md).
 
-### Gate 1 — before inviting Friends & Family
+### Gate 1 — bounded Friends & Family beta readiness (complete)
 
-Complete these safety checks before inviting people to enter important family records:
+The 20-control evidence tracker is complete at 100/100 overall. The beta-only denominator excludes Control 14 and is 95/95 (100%). This closure includes the approved privacy/lifecycle policy, production edge checks, monitoring alerts, support and staged invitation plan, plus the encrypted production backup and disposable restore validation. See [BETA_READINESS_TRACKER.md](BETA_READINESS_TRACKER.md).
 
-1. **[Complete] Make production fail safely:** PR #49 adds a production build guard requiring HTTPS `VITE_API_URL` and rejecting the development API host; production Pages deployment is green.
-2. **[Complete] Protect data:** Workers Free provides 7-day D1 Time Travel retention; a disposable APAC D1 restore rehearsal passed and the scratch database was deleted. Production data was not restored.
-3. **Verify access boundaries:** PR #50 adds mocked regressions for cross-family relationship and member-ID tampering. PR #59 and #60 are merged to `main` with identity-claim review and member/roster authorization hardening. PRs #61–#70 contain additional draft authorization fixes; they are not merged or promoted. Complete route-by-route review, local D1 tests for high-risk transitions, and Owner/Admin/Editor/Viewer plus family-isolation acceptance before closing this item.
-4. **Prove data portability:** The owner confirmed production family creation and workbook export/import, and confirmed a selected-family development-to-production transfer across people, biographies, relationships, memberships/roles and rendered tree. Import integrity still needs hardening: PR #68 adds pre-validation but does not yet provide full transactional rollback.
-5. **[Complete] Verify privacy and operations:** production CORS/TLS/security-header checks and actionable failure alerts are recorded complete. Owner-approved privacy policy is documented: seven-day session/invitation expiry, expired session/invitation rows retained but unusable, 90-day retention for family and platform audit records, manual owner-reviewed account deletion, and encrypted backup retention.
-6. **Prepare a bounded beta:** document support/contact and rollback steps, identify the test accounts/roles, publish short beta notes explaining that this is an early release, and obtain explicit owner go/no-go approval. This item remains open.
+### Stage 2 — Friends & Family beta/UAT
 
-### Stage 2 — Friends & Family beta
+The owner-approved bounded beta may proceed through gradual, manual invitations to close family, siblings and selected relatives, initially Viewer-only. Keep every family private; a verified Google account alone grants no family access, and another family is accessible only through an invitation and assigned role. Keep development and production data separate, monitor errors and feedback, and avoid bulk migration. Triage data-loss, access-control, privacy and account/invitation issues before expanding the cohort.
 
-After Gate 1, invite a small, known group. Keep sign-in restricted to invitations, keep development and production data separate, monitor errors and feedback, and avoid bulk migration. Encourage users to test the sample family first and import only a family they choose. Triage data-loss, access-control and account/invitation issues before visual or convenience requests.
+### Gate 3 — from beta/UAT to formal v1.0
 
-### Gate 3 — from beta to full production readiness
+Use [Production Readiness](PRODUCTION_READINESS.md) as the authoritative release checklist. Remaining v1.0 work includes:
 
-Use beta evidence to close the remaining v1 work:
+- Finish the remaining M2.1 usability tasks and review UAT findings.
+- Complete the final v1.0 route/permission and audit-coverage review.
+- Reconcile production import/export data and verify schema constraints/indexes.
+- Finish import preview, duplicate-resolution and historical date-precision work.
+- Observe scheduled backups; review the rollback runbook and decide whether a controlled application rollback rehearsal is warranted.
+- Publish release notes, run final production acceptance, obtain explicit owner approval, then create the v1.0 release/tag.
 
-- Complete route-by-route authorization, identity-claim uniqueness/race/self-review and audit coverage tests; test all roles and cross-family boundaries.
-- Maintain the approved data lifecycle policy: manual owner-reviewed account deletion; seven-day session/invitation expiry; expired session/invitation rows retained but unusable; 90-day family/platform audit retention; encrypted backup lifecycle. Self-service account deletion and revoke-all-sessions are not current features.
-- Validate import edge cases and usability: preview/validation, duplicate resolution, and date precision; reconcile imported production records.
-- Review real beta traffic, tune rate limits, and establish actionable monitoring/alerts without exposing personal data.
-- Finish remaining v1 usability tasks in M2.1, formally approve product/architecture/security documentation, complete release notes and owner review of the rollback runbook (and any approved rehearsal), then obtain explicit v1.0 approval and create the matching release/tag.
+Photo upload/portraits, presentation exports, public sharing and independently managed family branches remain deferred. All families remain private.
 
-The detailed evidence checklist and current completion count are in [Production Readiness](docs/PRODUCTION_READINESS.md). Photo upload and other items in “Next major release” remain deferred.
+**Scoring:** the beta tracker has a fixed, evidence-based denominator. No v1.0 percentage is published because no weighted v1.0 denominator has been agreed.
 
+The M0–M5 milestone lists below preserve implementation history. If a historical checkbox conflicts with the current release status, [Production Readiness](PRODUCTION_READINESS.md) and [BETA_READINESS_TRACKER.md](BETA_READINESS_TRACKER.md) are authoritative.
 
 ## M0 — Product and engineering foundation
 - [x] Product specification and architecture baseline
