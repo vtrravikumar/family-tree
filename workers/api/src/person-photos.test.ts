@@ -19,6 +19,11 @@ function setup(role="owner", lifeStatus="alive", linkedPhoto:string|null=null, c
         async run(){writes.push(sql);return {meta:{changes:1}};}
       };
       return statement;
+    },
+    async batch(statements: {run: () => Promise<{meta:{changes:number}}> }[]){
+      const results=[];
+      for(const statement of statements)results.push(await statement.run());
+      return results;
     }
   } as unknown as D1Database;
   const bucket={
