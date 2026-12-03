@@ -54,6 +54,8 @@ function parseWorkbook(xml:string):Workbook{
    birthDateKind:p.birth_date_kind||"unknown",birthExactDate:text(p.birth_exact_date),birthYear:parseYear(p.birth_year??null),birthRangeStartYear:parseYear(p.birth_range_start_year??null),birthRangeEndYear:parseYear(p.birth_range_end_year??null),birthOriginalText:text(p.birth_original_text),birthPlace:text(p.birth_place),birthCountry:text(p.birth_country),
    deathDateKind:p.death_date_kind||"unknown",deathExactDate:text(p.death_exact_date),deathYear:parseYear(p.death_year??null),deathRangeStartYear:parseYear(p.death_range_start_year??null),deathRangeEndYear:parseYear(p.death_range_end_year??null),deathOriginalText:text(p.death_original_text),biography:text(p.biography)};
   if(!person.key.trim())errors.push("People row "+row+": person_id is required.");
+  else if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(person.key))errors.push("People row "+row+": person_id must be a valid Vansvriksh profile ID.");
+  for(const field of ["birth_year","birth_range_start_year","birth_range_end_year","death_year","death_range_start_year","death_range_end_year"])if(text(p[field])&&parseYear(p[field])===null)errors.push("People row "+row+": "+field+" must be a whole year from 1 to 9999.");
   if(!person.givenName.trim())errors.push("People row "+row+": given_name is required.");
   if(!["female","male","non_binary","unspecified"].includes(person.gender))errors.push("People row "+row+": gender is invalid.");
   if(!["alive","deceased"].includes(person.lifeStatus))errors.push("People row "+row+": life_status must be alive or deceased.");
