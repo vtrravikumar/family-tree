@@ -67,7 +67,7 @@ The M0–M5 milestone lists below preserve implementation history. If a historic
 - [x] Focused relationship editor with clear participant labels and a live direction preview (PR #238)
 - [ ] Import preview, validation and duplicate-resolution workflow
 - [ ] Improve and verify date-precision handling in imports
-- [ ] Final core-workflow usability pass
+- [x] Final core-workflow usability pass: prevent invalid self-connections and clarify partial add-person linking failures (PR #240)
 - [ ] Photo upload — explicitly deferred; not part of v1
 
 ## M3.1 — Authentication, collaboration and identity
