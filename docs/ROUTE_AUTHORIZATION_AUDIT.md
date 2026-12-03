@@ -123,3 +123,22 @@ For the bounded Friends & Family beta, automated unit tests, local-D1 integratio
 Do not require a separate exhaustive live route replay before UAT when the relevant behaviour is already covered by automated tests. Friends & Family UAT is the intended live acceptance phase; real users will exercise workflows and report findings. Any security or data-integrity finding must be triaged promptly, fixed and covered by a regression test before expanding access.
 
 This does not waive basic operational safeguards, the bounded-beta go/no-go, or the deeper production verification required for formal v1.0.
+
+
+## Supplemental route review — 2026-12-03 (preview)
+
+This supplemental source review updates the older baseline above to include routes now present on `preview`. It is a source-level review; it does not constitute production acceptance or certification.
+
+| Route | Methods | Authorization and audit behavior observed |
+|---|---|---|
+| `/v1/platform/identity-matching-policy` | GET, PUT | Super Admin only. PUT batches the global setting update and platform audit event. |
+| `/v1/families/:familyId/bridges` | GET, POST | Direct family roles and source/destination ownership rules are enforced by the bridge handler; sample-family connections are blocked. |
+| `/v1/bridges/:bridgeId/approve` and `/reject` | POST | Destination-family Owner only; pending-state and Owner authority are rechecked in the write batch; records audit events for both families. |
+| `/v1/bridges/:bridgeId` | DELETE | Owner of either connected family; active-state and Owner authority are rechecked in the write batch; records audit events for both families. |
+| `/v1/notifications` | GET | Authenticated user receives rows filtered by their own recipient user ID. |
+| `/v1/notifications/:id/read` | POST | Read state is updated only for the authenticated recipient; foreign notification IDs return not found. |
+| `/v1/families/:familyId/people/:personId/photo` and `/content` | GET, POST, DELETE | Reads use effective family read access; mutations use direct membership or linked-relative authorization as applicable, with person/family and deceased checks. Private object content is no-store. |
+
+The audit review identified that successful portrait media changes could commit even when their separate audit insert failed, because that insert failure was swallowed. PR #244 moves portrait media changes and their audit rows into the same D1 batch and adds regression coverage. The first CI run exposed an outdated test double that lacked D1 batch support; the test double was updated. The updated CI result is pending, so this finding and the formal v1.0 security checklist item remain open until validation succeeds.
+
+No production data, database, deployment, secret, or Cloudflare configuration was accessed or changed during this source review.
