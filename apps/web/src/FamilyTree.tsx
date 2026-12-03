@@ -213,8 +213,11 @@ export default function FamilyTree({people,relationships,familyId,request,onNavi
   const fitTree=()=>{
     const viewport=viewportRef.current;
     if(!viewport)return;
-    const availableWidth=Math.max(1,viewport.clientWidth-36);
-    const availableHeight=Math.max(1,viewport.clientHeight-36);
+    const style=window.getComputedStyle(viewport);
+    const horizontalPadding=parseFloat(style.paddingLeft)+parseFloat(style.paddingRight);
+    const verticalPadding=parseFloat(style.paddingTop)+parseFloat(style.paddingBottom);
+    const availableWidth=Math.max(1,viewport.clientWidth-horizontalPadding-24);
+    const availableHeight=Math.max(1,viewport.clientHeight-verticalPadding-24);
     const scale=Math.min(availableWidth/layout.width,availableHeight/layout.height)*100;
     setFitPending(true);
     setZoom(Math.max(20,Math.min(150,Math.floor(scale))));
