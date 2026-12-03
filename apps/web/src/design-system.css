@@ -1722,10 +1722,14 @@ body::before {
   letter-spacing: .12px;
 }
 .atlas-tree .tree-legend .legend-spouse {
-  background: #d8b765 !important;
-  box-shadow: 0 0 0 1px rgba(216,183,101,.26),0 0 8px rgba(216,183,101,.24);
+  background: #c29b45 !important;
+  clip-path: polygon(50% 100%,12% 61%,3% 44%,4% 27%,13% 14%,29% 12%,50% 34%,71% 12%,87% 14%,96% 27%,97% 44%,88% 61%);
+  box-shadow: 0 0 0 1px rgba(194,155,69,.26),0 0 8px rgba(194,155,69,.24);
 }
-.atlas-tree .tree-legend .legend-parent { background: #8f9b70 !important; }
+.atlas-tree .tree-legend .legend-parent {
+  background: #9eabb1 !important;
+  clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%);
+}
 .atlas-tree .tree-legend .legend-sibling { background: #a88b4f !important; }
 .people-directory-disclosure { display: block; }
 .people-directory-disclosure > summary,
@@ -1927,8 +1931,11 @@ body::before {
 .tree-legend .legend-male { background: #477fa3; box-shadow: 0 0 0 2px rgba(71,127,163,.16); }
 .tree-legend .legend-female { background: #b87991; box-shadow: 0 0 0 2px rgba(184,121,145,.16); }
 .tree-legend .legend-deceased { background: #85898c; box-shadow: 0 0 0 2px rgba(133,137,140,.16); }
-.tree-legend .legend-parent { background: #8f9b70; }
-.tree-legend .legend-spouse { background: #d8b765; }
+.tree-legend .legend-parent,
+.tree-legend .legend-spouse,
+.tree-legend .legend-sibling { display: inline-block; width: 11px; height: 11px; margin-right: 6px; vertical-align: middle; }
+.tree-legend .legend-parent { background: #9eabb1; clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%); }
+.tree-legend .legend-spouse { background: #c29b45; clip-path: polygon(50% 100%,12% 61%,3% 44%,4% 27%,13% 14%,29% 12%,50% 34%,71% 12%,87% 14%,96% 27%,97% 44%,88% 61%); }
 .tree-legend .legend-sibling { background: #a88b4f; }
 
   .people-directory-disclosure,
