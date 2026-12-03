@@ -16,7 +16,7 @@ function isExactDate(v:string|null){if(!v||! /^\d{4}-\d{2}-\d{2}$/.test(v))retur
 function dateErrors(p:PersonRow,row:number){
  const issues:string[]=[];
  for(const kindPrefix of ["birth","death"] as const){
-  const kind=p[kindPrefix+"DateKind"],exact=p[kindPrefix+"ExactDate"],year=p[kindPrefix+"Year"],start=p[kindPrefix+"RangeStartYear"],end=p[kindPrefix+"RangeEndYear"];
+  const d=kindPrefix==="birth"?{kind:p.birthDateKind,exact:p.birthExactDate,year:p.birthYear,start:p.birthRangeStartYear,end:p.birthRangeEndYear}:{kind:p.deathDateKind,exact:p.deathExactDate,year:p.deathYear,start:p.deathRangeStartYear,end:p.deathRangeEndYear}; const {kind,exact,year,start,end}=d;
   if(!["unknown","exact","year","approximate_year","range"].includes(kind)){issues.push("Row "+row+": unsupported "+kindPrefix+" date precision.");continue;}
   if(kind==="exact"&&(!isExactDate(exact)||year!==null||start!==null||end!==null))issues.push("Row "+row+": "+kindPrefix+" exact date must be a real YYYY-MM-DD date, without year or range fields.");
   if((kind==="year"||kind==="approximate_year")&&(year===null||exact!==null||start!==null||end!==null))issues.push("Row "+row+": "+kindPrefix+" year precision needs a year from 1 to 9999, without exact or range fields.");
@@ -37,7 +37,7 @@ function parseWorkbook(xml:string):Workbook{
    const cells:string[]=[];let next=0;
    for(const cell of Array.from(row.getElementsByTagNameNS("*","Cell"))){
     const explicit=Number(cell.getAttributeNS(SS_NS,"Index")||cell.getAttribute("ss:Index")||0),index=explicit>0?explicit-1:next;
-    cells[index]=cell.getElementsByTagName("*","Data")[0]?.textContent??"";next=index+1;
+    cells[index]=cell.getElementsByTagNameNS("*","Data")[0]?.textContent??"";next=index+1;
    }
    return cells;
   });
