@@ -4,11 +4,11 @@ Vansvriksh production web and API are deployed for controlled friends-and-family
 
 ## Current state
 
-Status checked 2026-12-02. This document is the authoritative checklist for formal v1.0 production readiness. It is deliberately separate from the Friends & Family beta score.
+Status checked 2026-12-03. This document is the authoritative checklist for formal v1.0 production readiness. It is deliberately separate from the Friends & Family beta score.
 
 - **Beta gate:** all 20 evidence controls are complete (100/100 overall); the bounded beta gate is 95/95 (100%) because Control 14 is a production-backlog control and is excluded from that denominator. The encrypted backup/recovery work in Control 14 is now complete as well. See [BETA_READINESS_TRACKER.md](BETA_READINESS_TRACKER.md).
 - **Production environment:** the web app and API are deployed on separate production Cloudflare resources and domains. The production Worker uses the separate vansvriksh-production D1 database. Development remains isolated on its own Pages project, Worker, D1 database and domains. Production health, Google sign-in and the shared sample family have been owner-verified.
-- **Database baseline:** production migrations 0001–0010 are applied. The portrait migrations 0011 and 0012 are not applied; portrait/photo upload is explicitly deferred and is not part of the focused v1.0 scope.
+- **Database baseline:** the owner confirmed production migrations 0001–0015 are applied, and Wrangler's read-only remote inventory reported no migrations pending on 2026-12-03. Portrait/photo upload remains outside the focused v1.0 scope even though migrations 0011–0012 are applied. The sample-family audit is recorded in [PRODUCTION_DATA_RECONCILIATION.md](audits/PRODUCTION_DATA_RECONCILIATION.md).
 - **Authorization and integrity:** the role, invitation, identity-claim, relationship, family deletion and workbook-import hardening series is merged with automated unit and local-D1 integration coverage. The bounded beta tracker accepts this evidence under the agreed automated-test-first approach. A final v1.0 review and production data reconciliation remain release tasks; do not reopen completed beta controls as duplicate pre-UAT blockers.
 - **Production edge and monitoring:** production TLS, health/D1 connectivity, CORS allow/deny behaviour, no-store/nosniff headers, cookie/error source review, deployed invocation-log review and actionable failure-alert delivery have completion evidence in the beta tracker.
 - **Privacy and lifecycle:** owner-approved policy is seven-day session and invitation validity; expired session and expired/revoked invitation rows are retained but unusable; family and platform audit records are retained for 90 days; account deletion is manual and owner-reviewed. Encrypted backup retention is weekly 56 days and monthly/pre-migration 365 days. See [SECURITY.md](SECURITY.md).
@@ -16,19 +16,19 @@ Status checked 2026-12-02. This document is the authoritative checklist for form
 - **Rollback:** [PRODUCTION_ROLLBACK.md](PRODUCTION_ROLLBACK.md) documents coordinated Pages/Worker rollback and the separate approval path for D1 recovery. Owner review and any approved controlled rehearsal remain pending. Documentation is not evidence that rollback has been rehearsed.
 - **Release status:** production is live for controlled use, but formal v1.0 has not been approved, tagged or announced. No aggregate v1.0 percentage is published because a weighted denominator has not been agreed; the checklist below is the source of truth.
 
-## Deferred portrait feature — explicitly outside v1.0 scope (reference only) — 2026-11-26
+## Deferred portrait feature — explicitly outside v1.0 scope (historical reference, updated 2026-12-03)
 
-PR #134 contains a candidate implementation for private person portraits and the associated family-tree/profile UI integration. The roadmap explicitly defers photo upload/media management; this candidate is not a v1.0 release blocker and must not be promoted or migrated as part of v1.0 without a separate scope decision.
+PR #134 contains a candidate implementation for private person portraits and the associated family-tree/profile UI integration. Photo upload/media management remains outside v1.0 scope. On 2026-12-03, the owner confirmed production migrations 0001–0015 are applied, including migrations 0011–0012; Wrangler's read-only inventory reported no migrations pending. This confirms schema state only and does not authorize or claim portrait feature acceptance.
 
 - A full `production...main` comparison found 22 commits ahead on `main` and two production-only merge commits (PRs #116 and #120). The reverse comparison has no production-only file changes. The actual content delta is 16 files covering portrait storage/API, UI integration, production environment configuration, CI/deployment safeguards and related documentation. Earlier beta-readiness and Viewer-only work is already represented in the production tree; no separate replay of unrelated development features is required.
 - Development R2 bucket `vansvriksh-person-photos-dev` and production R2 bucket `vansvriksh-person-photos-production` both exist. Production bucket creation was observed by Wrangler on 2026-11-26 at 07:44:40 UTC.
 - Production Wrangler 4.168.0 dry-run resolves the production Worker, `vansvriksh-production` D1 and `vansvriksh-person-photos-production` R2 binding.
 - Production R2 privacy inspection passed: public `r2.dev` access is disabled and no custom domain is connected (PR validation run #45780620686).
-- Read-only production D1 migration inventory reports exactly two pending migrations: `0011_person_portraits.sql` and `0012_person_photo_cleanup.sql`. No portrait migration has been applied to production.
+- Historical snapshot from 2026-11-26: read-only inventory reported `0011_person_portraits.sql` and `0012_person_photo_cleanup.sql` pending. This state was superseded on 2026-12-03 by the owner-confirmed 0001–0015 baseline and Wrangler's no-pending-migrations result.
 - PR validation run #45780700838 passed typecheck, tests, build, production Worker dry-run, bucket existence and privacy checks.
 - Development Worker deployment completed with the separate dev D1/R2 bindings. The development API fallback hostname was corrected to `api-dev.vansvriksh.vtrrk.in` in App, FamilyTree and PersonPhotoManager.
-- A guarded manual production Worker workflow is prepared. It requires explicit `DEPLOY-PORTRAITS` authorization, checks that only migrations 0011 and 0012 are pending, applies those migrations, deploys the production Worker and verifies production API health.
-- **Still outstanding:** production D1 migration and Worker deployment, frontend promotion through the `production` branch, and authenticated production acceptance of upload/read/replace/delete, Viewer denial and deceased-profile immutability. Remove any controlled test portrait after acceptance.
+- A guarded manual portrait Worker workflow was prepared against the earlier pending-migration state. Since migrations 0011–0012 are now applied, review and update its pending-migration guard before any future portrait deployment; this audit did not run that workflow.
+- **Still outstanding:** any separately scoped portrait frontend promotion and authenticated acceptance of upload/read/replace/delete, Viewer denial and deceased-profile immutability. Production migrations 0011–0012 are already applied; no additional portrait migration was applied during this audit.
 - This portrait release is separate from the Friends & Family beta score above. The production backup automation is complete; the portrait release acceptance items remain outstanding.
 
 ## Authoritative v1.0 production-readiness checklist
@@ -48,11 +48,12 @@ The bounded Friends & Family beta gate is complete. The remaining work below is 
 - [x] Approve and document session, invitation, account-deletion and audit-retention policy. Do not add self-service account deletion, revoke-all-sessions or physical deletion of expired session/invitation rows without a separate product and policy decision.
 
 ### 3. Production data and portability
-- [x] Apply and verify the current production schema baseline through migrations 0001–0010.
+- [x] Apply and verify the current production schema baseline through migrations 0001–0015 (Wrangler reported no migrations pending; owner confirmed this baseline on 2026-12-03).
 - [ ] Verify production schema constraints and indexes against the checked-in migrations and expected data model.
 - [x] Confirm a selected-family development-to-production transfer preserves people, biographies, relationships, memberships/roles and rendered tree behaviour.
 - [ ] Reconcile a representative production import/export using record counts, foreign keys, memberships, roles, relationship integrity and representative tree renderings.
-  - Development-preview evidence: on 2026-12-03 the owner confirmed all eight fictional sample profiles fit in the preview tree view (PR #218). This verifies the preview layout only; production import/export reconciliation and production rendering remain open.
+  - Development-preview evidence: on 2026-12-03 the owner confirmed all eight fictional sample profiles fit in the preview tree view (PR #218). This verifies the preview layout only.
+  - Read-only production audit on 2026-12-03 found one sample family, eight profiles, twelve relationships and five memberships (one owner, four viewers). Relationship-type counts match the canonical fixture; foreign-key check returned no rows; sample endpoint/self-link, parent-cycle, owner-membership and date-field diagnostics were all zero. Wrangler denied `PRAGMA integrity_check` with `SQLITE_AUTH`, so database page integrity remains unverified. No production export/import was performed; production rendering and the end-to-end import/export reconciliation remain open.
 - [x] Verify backend import prevalidation and atomic D1-batch rollback for malformed late rows and forced database failures (PR #68 local-D1 integration coverage).
 - [ ] Complete the remaining import UX and edge cases: user-facing preview/validation, duplicate resolution and historical date-precision handling.
 
@@ -71,7 +72,7 @@ The bounded Friends & Family beta gate is complete. The remaining work below is 
 - [ ] Create the v1.0 release/tag only after the approved candidate is deployed and the above required evidence is closed.
 
 ### Explicitly deferred from v1.0
-- Private person photo upload/portrait management and migrations 0011–0012.
+- Private person photo upload/portrait management (migrations 0011–0012 are applied; feature acceptance remains deferred).
 - Full-tree and selected-branch presentation exports.
 - Independently managed family branches and advanced collaboration.
 - Public family trees or public share links.
