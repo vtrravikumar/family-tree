@@ -1,7 +1,7 @@
 # Friends & Family Beta Readiness Tracker
 
 **Baseline date:** 2026-11-24  
-**Latest evidence update:** 2026-12-02 (encrypted production D1 backup and disposable restore rehearsal verified; privacy retention policy clarified)  
+**Latest evidence update:** 2026-12-03 (production migration baseline through 0015 confirmed; read-only sample-family reconciliation recorded)
 **Scope:** The minimum safe, bounded Friends & Family beta — not full v1.0.  
 **Scoring:** 20 evidence-based controls, each worth 5 points. Complete = 5; partial = 2.5; not evidenced = 0. The score is earned points divided by 100. Automated unit and local-D1 integration tests, source review and green CI are accepted evidence for implementation/security controls when they exercise the relevant behaviour; a live production-like test is not automatically required before a bounded Friends & Family UAT.
 
@@ -9,17 +9,16 @@
 
 | Measure | Result |
 |---|---:|
-| Evidence score (all controls, including production backlog) | **95 / 100 (95%)** |
-| Beta-gate readiness (production-backlog work excluded) | **95 / 97.5 (97.4%)** |
-| Remaining beta-gate points | **2.5 points** |
-| Production-backlog points (not a beta blocker) | **2.5 points** |
-| Remaining | **5 points** |
-| Confidence of reaching 100% | **85% within 1 focused week** |
-| Confidence basis | Remaining work is finite and mostly operational setup, beta guidance and owner decisions; confidence is conditional on no new security/data-integrity issue and timely owner-side checks. |
+| Evidence score (all 20 controls) | **100 / 100 (100%)** |
+| Beta-gate readiness (19 controls; Control 14 excluded from beta gate) | **95 / 95 (100%)** |
+| Remaining beta-gate points | **0 points** |
+| Production-backlog control 14 | **Complete — 5 / 5** |
+| Remaining overall evidence points | **0 points** |
+| Beta gate status | **Complete — bounded Friends & Family beta-ready** |
 
 This is a deliberately separate score from v1.0 completion. Deferred features such as photo upload, full-tree presentation export and advanced collaboration do not reduce beta readiness.
 
-## Latest engineering evidence — 2026-11-25
+## Latest engineering evidence — through 2026-12-02
 
 - PR #110 merged on 2026-11-25. It records the approved account- and family-deletion request route (**vtr.ravikumar@gmail.com**), documents the existing Owner-only, explicit-confirmation in-app family deletion API, and distinguishes account deletion from family deletion. Validation, Cloudflare Pages dev and production, and Workers production checks succeeded; development deployment was skipped as expected. Merge commit: `9facfedbd6b53135f02fc24369dc696516938a86`.
 - The privacy/support document has source-verified session/logout, invitation, member-removal and family-deletion facts; the owner-approved account-deletion process and support route; and incident/rollback instructions. Control 17 remains complete; the 2026-12-02 clarification now explicitly applies 90-day audit retention to both family and platform records and retains expired session/invitation rows.
@@ -46,7 +45,7 @@ The authorization and data-integrity hardening series is now merged to `main`:
 - PR #83: corrected Admin role display in the member roster; development deployment was owner-verified.
 - 2026-11-25 development UI acceptance: Owner, Admin, Editor and Viewer role display/transition checks were owner-confirmed. Admin protected controls and Viewer read-only behavior were observed. This is UI smoke-test evidence only; the full action/API matrix and production acceptance remain open.
 
-The merged changes have passing validation and applicable Workers/Pages checks. They are merged to `main`; this does not by itself prove production promotion. The beta score is 85/100: controls 10–12, 16 and 19 are now complete based on source review, automated unit/local-D1 evidence and a verified monitoring alert path. Live production-like role replay is intentionally deferred to Friends & Family UAT and is not treated as a pre-UAT gate.
+The dated engineering notes above are historical evidence. The current scored checklist below is authoritative: all 20 controls are complete at 5/5 each. Controls 10–12 rely on the agreed automated-test-first evidence standard; live-user findings remain part of Friends & Family UAT and do not retroactively become pre-UAT blockers.
 
 ## Scored evidence checklist
 
@@ -57,7 +56,7 @@ The merged changes have passing validation and applicable Workers/Pages checks. 
 | 3 | Professional UI/UX and responsive QA | Complete | 5 | M4 redesign marked complete; cross-browser/device QA owner-confirmed. |
 | 4 | Production Google sign-in and API/D1 health | Complete | 5 | Owner confirmed Google sign-in; production health reports production environment and connected D1. |
 | 5 | Development/production isolation and fail-closed production frontend config | Complete | 5 | Separate Pages, Worker, D1 and domains; production API URL guard merged to production and Pages deployment owner-confirmed. |
-| 6 | Production database schema/migrations established | Complete | 5 | All ten migrations 0001–0010 applied to clean production D1. |
+| 6 | Production database schema/migrations established | Complete | 5 | Owner confirmed migrations 0001–0015 applied to production D1; Wrangler's read-only inventory reported no migrations pending on 2026-12-03. |
 | 7 | Selected-family development-to-production transfer | Complete | 5 | Owner confirmed people, biographies, relationships, memberships/roles and rendered tree after transfer. |
 | 8 | Production family creation and workbook export/import usable | Complete | 5 | Owner-confirmed production family creation and workbook export/import. |
 | 9 | Functional Owner/Admin/Editor/Viewer and invitation flows | Complete | 5 | Owner explicitly confirmed role and invitation flows tested successfully. This is functional confirmation, not exhaustive route proof. |
@@ -72,45 +71,33 @@ The merged changes have passing validation and applicable Workers/Pages checks. 
 | 18 | Support contact, incident handling and rollback instructions | **Complete** | **5** | PRs #102 and #109 document WhatsApp with the owner, email fallback at vtr.ravikumar@gmail.com, incident response steps and application rollback guidance. PR #110 confirms the same email for account/family-deletion requests. Owner explicitly approved Control 18 and its participant-facing support/incident wording on 2026-11-25. |
 | 19 | End-to-end acceptance using the intended beta accounts and roles | Complete | 5 | Owner confirmed the intended account/role acceptance is checked and complete, including Owner, Admin, Editor and Viewer. Existing automated regressions cover role permissions, invitation lifecycle, identity claims, family isolation and cross-family resource IDs. Development acceptance is closed; retain production UAT findings in the normal defect process. |
 | 20 | Bounded beta notes and explicit invitation go/no-go | **Complete** | **5** | Owner approved a bounded, staged Friends & Family cohort: close family, siblings and selected relatives, initially Viewer-only. Owner will issue invitations manually in an organized, gradual sequence; no automated or bulk invitation campaign. Owner approved this staged approach on 2026-11-25. The owner has confirmed open registration for any verified Google account. A Google account alone grants no family access; participation in Komal Family or Raman Family requires a valid invitation to that family and its assigned role. |
-|  | **Total** |  | **92.5 / 100** |  |
+|  | **Total** |  | **100 / 100** |  |
 
-## Immediate work queue
+## Current follow-through
 
-### Engineering / repository work
-1. Keep the route inventory and automated role/security regressions current; add tests when code changes or a defect is found. No duplicate live route-by-route replay is required before UAT.
-2. Use Friends & Family UAT to collect real-user findings on role behaviour, family isolation, invitations and identity claims. Triage and fix any defects before expanding the beta.
-3. Review the deployed import/export behavior and reconcile record counts, memberships, relationships and audit rows after a representative import.
-4. Keep the beta tracker and route audit synchronized with merged evidence; do not count CI alone as live acceptance.
+The bounded beta gate is complete. Remaining work is no longer beta scoring work; it belongs to UAT operations and the separate v1.0 production-readiness gate.
 
-### Operational / owner verification
-5. **Production backlog (after beta):** decide and approve D1 backup destination, schedule, retention and access controls; then complete an approved SQL export and disposable restore rehearsal.
-6. CORS preflight, secure-cookie, TLS/header and deployed invocation-log evidence are complete for Control 15.
-7. Configure actionable monitoring/alerts and verify the notification path.
-8. Record privacy/session/invitation/audit retention decisions and account deletion/revocation expectations.
-9. Prepare the bounded UAT cohort, instructions, feedback channel and issue-triage process. Friends & Family use is the live acceptance phase; production-style certification remains part of the later v1.0 release process.
+### Friends & Family UAT
+1. Continue the owner-approved, gradual, manual invitation sequence; do not use bulk invitations.
+2. Collect feedback on role behaviour, family isolation, invitations, identity claims, import/export and usability.
+3. Triage defects, prioritize security/data-integrity issues, and add regression tests for confirmed defects.
+4. Keep production and development data separate; avoid bulk migration.
 
-## Confidence assessment
+### v1.0 production-readiness follow-through
+1. Reconcile a representative production import/export: record counts, foreign keys, memberships, roles, relationships and rendered trees.
+2. Complete remaining import usability and edge-case work, including preview, duplicate resolution and historical date precision.
+3. Verify production schema constraints and indexes against the expected migrations.
+4. Review the rollback runbook; any live rollback rehearsal requires a separate approved plan and must not touch production data without explicit authorization.
+5. Observe scheduled encrypted backups over time and periodically repeat the disposable restore rehearsal.
 
-**85% confidence of reaching the 100% beta gate within 1 focused week** is a planning estimate, not a guarantee.
-
-Why confidence is reasonably high:
-- The product is already deployed in a separated production environment.
-- Core family creation, role/invitation flows, workbook portability and a selected-family transfer have owner-confirmed evidence.
-- Authorization and data-integrity hardening across PRs #59–#70 and #73 is merged, with CI and local-D1 evidence. PR #78 additionally closes the identity-claim review stale-role race by checking current Owner/Admin membership at write time. These changes, together with the local-D1 foreign-resource-ID regression, satisfy the pre-UAT automated evidence standard. Real-world feedback and any environment-specific defects will be gathered during UAT.
-- The remaining checklist is bounded and does not require building the deferred v1.0 feature set.
-
-What could reduce confidence:
-- A newly discovered authorization or data-integrity flaw.
-- A failed production-like role/acceptance test.
-- Delays in owner-side policy decisions, monitoring setup or operational verification.
-- A newly identified backup/recovery risk that materially changes the bounded beta risk assessment; otherwise backup implementation remains in the production backlog.
+The authoritative v1.0 release checklist is docs/PRODUCTION_READINESS.md. This beta score does not measure or imply v1.0 readiness.
 
 ## Scoring rules and release guardrails
 
 - A PR with green CI is **validated code**, not automatically merged or deployed. Draft PR work remains partial until reviewed and merged.
 - Production deployment, production D1 export/restore/migration, secrets changes and production resource changes require separate explicit owner approval.
 - Do not open the Friends & Family beta merely because the beta-gate score reaches 100%; review the pre-UAT safety gates and explicitly approve the go/no-go. Control 14 is tracked separately as production backlog and is not part of this beta gate. UAT is the planned live-user acceptance phase, not a prerequisite that must be completed before inviting the UAT cohort.
-- Recalculate this score only when evidence changes. Keep v1.0-only and deferred product features out of this beta denominator.
+- The arithmetic is fixed: 20 controls × 5 points = 100 overall; Control 14 is excluded from the beta gate, leaving 19 × 5 = 95 beta-gate points. All 20 controls are currently complete. Recalculate only when evidence changes; keep v1.0-only and deferred product features out of this beta denominator.
 
 - PR #71 (route-authorization follow-up findings) and PR #72 (beta acceptance checklist) are merged to `main`.
 - PR #73 (person creation authorization-atomicity) is merged to `main`; its local D1 integration test verifies the person and matching audit record.

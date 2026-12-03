@@ -4,15 +4,14 @@ A collaborative family heritage platform. Product branding is intentionally unde
 
 ## Project status
 
-- Current focus: v1.0 friends-and-family release readiness.
-- Production API: `https://api.vansvriksh.vtrrk.in`, Cloudflare Worker `family-tree-api-production`, separate D1 database `vansvriksh-production`. The owner verified production environment and connected database health.
-- Production frontend: Cloudflare Pages project `vansvriksh-web-production`, production branch `production`, public address `https://vansvriksh.vtrrk.in`; Google sign-in and the shared sample family were confirmed.
-- Development frontend/API remain separate at `https://dev.vansvriksh.vtrrk.in` and `https://api-dev.vansvriksh.vtrrk.in`.
-- All ten migrations have been applied to production D1. The owner confirmed production Google sign-in, shared sample-family access, family creation, and workbook export/import. Full record-integrity reconciliation, role/invitation acceptance checks, operational alerts, and documented backup procedures remain outstanding. PRs #51 and #53 added sample-viewer family creation and biography-preserving workbook transfer to `production`; the owner has since confirmed family creation and workbook transfer work in production.
-- PR #46 (dynamic environment banner) is merged to `production`; PR #47 is open to sync the same change to `main`.
-- Production deployment is live for controlled friends-and-family verification. PR #54 is merged to `main`, enabling GitHub validation for `production` pushes and pull requests when that workflow change is present on the target branch. A formal v1.0 release has not yet been tagged or approved; see [Production Readiness](docs/PRODUCTION_READINESS.md) for status and blockers.
-- Staged path: complete the beta safety gate, run a bounded Friends & Family beta, then close remaining v1 readiness work. See [Roadmap](docs/ROADMAP.md).
-- The product name Vansvriksh remains provisional. `api.vtrrk.in` belongs to TweetPilot and must remain untouched.
+- Current application version: **0.3.0-beta.1** — the first formal Friends & Family beta milestone.
+- The bounded beta-readiness gate was completed on 2026-11-30. This is not a declaration of general availability or formal v1.0 production readiness.
+- Production web: `https://vansvriksh.vtrrk.in`; production API: `https://api.vansvriksh.vtrrk.in`. Development web/API are isolated at `https://dev.vansvriksh.vtrrk.in` and `https://api-dev.vansvriksh.vtrrk.in`.
+- Development changes are validated on the `preview` branch before promotion to `main` for production. A green CI run is not, by itself, approval to promote or evidence that a production deployment occurred.
+- Family workspaces remain private. Access is granted through explicit invitations to authenticated Google accounts; Google sign-in alone does not grant access to a family.
+- The shared sample family is fictional and read-only. Connected-family access is Viewer-only, explicitly approved by the destination family, and non-transitive.
+- Production backup automation, encrypted storage, retention, checksum-verified read-back and a disposable restore rehearsal are complete. Continue observing scheduled runs and periodically rehearse recovery; any production restore remains separately approved.
+- The product is branded **Vansvriksh**. The repository remains named `family-tree`; `api.vtrrk.in` belongs to TweetPilot and must remain untouched.
 
 ## Repository layout
 
