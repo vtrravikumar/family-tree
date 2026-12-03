@@ -76,9 +76,9 @@ function parseWorkbook(xml:string):Workbook{
  return {people,relationships,errors,warnings};
 }
 function dateLabel(p:PersonRow,prefix:"birth"|"death"){
- const k=p[prefix+"DateKind"],original=p[prefix+"OriginalText"];
- const value=k==="exact"?p[prefix+"ExactDate"]??"missing date":k==="year"?"Year "+p[prefix+"Year"]:k==="approximate_year"?"Approx. "+p[prefix+"Year"]:k==="range"?"Range "+p[prefix+"RangeStartYear"]+"–"+p[prefix+"RangeEndYear"]:"Unknown";
- return value+(original?" · source text: "+original:"");
+ const d=prefix==="birth"?{kind:p.birthDateKind,original:p.birthOriginalText,exact:p.birthExactDate,year:p.birthYear,start:p.birthRangeStartYear,end:p.birthRangeEndYear}:{kind:p.deathDateKind,original:p.deathOriginalText,exact:p.deathExactDate,year:p.deathYear,start:p.deathRangeStartYear,end:p.deathRangeEndYear};
+ const value=d.kind==="exact"?d.exact??"missing date":d.kind==="year"?"Year "+d.year:d.kind==="approximate_year"?"Approx. "+d.year:d.kind==="range"?"Range "+d.start+"–"+d.end:"Unknown";
+ return value+(d.original?" · source text: "+d.original:"");
 }
 export default function ImportWizard({familyId,familyName,existingPeople,request,onImported,disabled=false}:{
  familyId:string;familyName:string;existingPeople:ExistingPerson[];request:(path:string,method?:string,payload?:unknown)=>Promise<unknown>;onImported:(message:string)=>Promise<void>;disabled?:boolean;
