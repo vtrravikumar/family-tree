@@ -1,10 +1,10 @@
 # Production Readiness
 
-Vansvriksh production web and API are deployed for controlled friends-and-family verification. This checklist tracks the remaining evidence required before a formal v1.0 release; deployment alone is not release approval.
+Vansvriksh production web and API are deployed for controlled friends-and-family verification. This document records the evidence, owner-approved waivers and operational follow-ups for the v1.0.0 release published on 2026-12-03. Release approval and the limits of the available evidence are recorded explicitly below.
 
 ## Current state
 
-Status checked 2026-12-03. This document is the authoritative checklist for formal v1.0 production readiness. It is deliberately separate from the Friends & Family beta score.
+Status reviewed 2026-12-04 against the production-readiness record, GitHub release and current repository state. This document is the authoritative v1.0.0 release evidence and post-release follow-up record. It is deliberately separate from the Friends & Family beta score.
 
 - **Beta gate:** all 20 evidence controls are complete (100/100 overall); the bounded beta gate is 95/95 (100%) because Control 14 is a production-backlog control and is excluded from that denominator. The encrypted backup/recovery work in Control 14 is now complete as well. See [BETA_READINESS_TRACKER.md](BETA_READINESS_TRACKER.md).
 - **Production environment:** the web app and API are deployed on separate production Cloudflare resources and domains. The production Worker uses the separate vansvriksh-production D1 database. Development remains isolated on its own Pages project, Worker, D1 database and domains. Production health, Google sign-in and the shared sample family have been owner-verified.
@@ -33,7 +33,7 @@ PR #134 contains a candidate implementation for private person portraits and the
 
 ## Authoritative v1.0 production-readiness checklist
 
-The bounded Friends & Family beta gate is complete. The remaining work below is the focused v1.0 release gate. This checklist intentionally has no percentage: unlike the beta tracker, no approved weighted denominator exists for v1.0, and a simple count would imply that all tasks carry equal risk.
+The bounded Friends & Family beta gate and v1.0.0 release are complete. The items below preserve the evidence, explicit waivers and operational follow-ups; they should not be interpreted as unfulfilled release gates where an owner waiver is recorded. This checklist intentionally has no percentage: unlike the beta tracker, no approved weighted denominator exists for v1.0, and a simple count would imply that all tasks carry equal risk.
 
 ### 1. Product scope and UAT
 - [x] Confirm the focused v1.0 scope: private family workspaces, Google sign-in, invitation-controlled membership, family roles, core tree/profile workflows and family data portability.
@@ -47,7 +47,7 @@ The bounded Friends & Family beta gate is complete. The remaining work below is 
   - A PDF printout of the tree was requested; keep it in the backlog, outside the current v1.0 presentation-export scope.
   - Place-of-birth fields and editing immediate first-level relationships were already incorporated.
   - The previously reported relationship-choice mismatch and similar-looking spouse/parent connectors were corrected (PRs #215 and #233–#235); avatar/memorial cues and relationship editing were also addressed (PRs #236–#240).
-  - Continue the gradual UAT and triage any new reports before v1.0. Portrait/photo rollout remains outside formal v1.0 scope under the existing decision.
+  - Continue gradual post-release UAT and triage any new reports; the v1.0.0 release has already been approved and published. Portrait/photo rollout remains outside formal v1.0 scope under the existing decision.
   - The earlier owner-reported sample-tree count was clarified: the sample has eight profiles and fits in preview; the 57-profile count belongs to the separate Raman family (PR #218).
 
 ### 2. Security and authorization
@@ -75,14 +75,14 @@ The bounded Friends & Family beta gate is complete. The remaining work below is 
 - [x] Owner reviewed the rollback runbook on 2026-12-03. No controlled application rollback rehearsal or production D1 restore was authorized or performed; either remains subject to a separate plan and approval.
 
 ### 5. Release and approval
-- [x] Prepare final v1.0 release-note text covering scope, known limitations, data handling and recovery expectations: [v1.0.0 release notes](releases/v1.0.0.md). The text is ready for review but is not a published release announcement.
+- [x] Prepare final v1.0 release-note text covering scope, known limitations, data handling and recovery expectations: [v1.0.0 release notes](releases/v1.0.0.md). The final text was published with the v1.0.0 GitHub Release on 2026-12-03; this item records preparation of the release content.
 - [x] Publish final release notes with the approved candidate after owner go/no-go: [Vansvriksh v1.0.0 GitHub Release](https://github.com/vtrravikumar/family-tree/releases/tag/v1.0.0) (2026-12-03).
 - [x] Owner waiver (2026-12-03): remove the full final production smoke/acceptance pass as a v1.0 release gate. Full acceptance evidence remains incomplete; the edge and sample Viewer checks below are partial evidence only. This waiver does not confirm fresh sign-in, role-specific family access, invitation flows, or release-candidate acceptance. Production import/export reconciliation is separately excluded by the owner waiver under item 3.
   - [x] Read-only production edge portion rerun on 2026-12-03: GitHub Actions run [#47133716300](https://github.com/vtrravikumar/family-tree/actions/runs/47133716300) passed TLS, production API/D1 health, security headers and CORS checks. It used no authenticated session or family data.
   - [x] Read-only production application smoke on 2026-12-03 using the existing authenticated session and shared sample family: the family dashboard loaded, the tree rendered eight profile nodes, and selecting a sample profile opened its details panel. The profile panel exposed no edit or delete actions. This verifies the sample Viewer path only; no private family was opened, no invitation was accepted, and no production data was changed or exported.
   - The checks above do not constitute full production acceptance. No fresh sign-in, role matrix, invitation flow, production write, or export was performed.
 - [x] Owner go/no-go (2026-12-03): approve v1.0.0 for release, accepting the documented waivers and unverified evidence. This approval does not convert the full production smoke, production import/export round-trip, scheduled-run observation or page-level integrity check into verified results.
-- [x] Create annotated tag `v1.0.0` on the deployed candidate commit `48d99a2` (2026-12-03). The tag was created after owner go/no-go and recorded waivers. Publishing the GitHub release and its notes remains pending.
+- [x] Create annotated tag `v1.0.0` on the deployed candidate commit `48d99a2` (2026-12-03). The tag was created after owner go/no-go and recorded waivers. The public GitHub release and its notes were published on 2026-12-03 (PR #258).
 
 ### Explicitly deferred from v1.0
 - Private person photo upload/portrait management (migrations 0011–0012 are applied; feature acceptance remains deferred).
