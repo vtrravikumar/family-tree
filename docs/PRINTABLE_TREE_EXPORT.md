@@ -1,6 +1,6 @@
 # Printable family tree export
 
-The family tree includes a hidden landscape poster export for future rollout. It produces a high-resolution PNG, a single-sheet PDF through the browser's print dialog (A2, A1 or A0), or a multi-page PDF split across landscape A3 sheets with 8 mm overlap. Export is available only from the complete **All generations** view. The poster uses full profile names, recorded life dates, relationship lines and a legend. Portrait photos are omitted so image-origin restrictions do not corrupt exports.
+The production family tree includes landscape poster export. It produces a high-resolution PNG, a single-sheet PDF through the browser's print dialog (A2, A1 or A0), or a multi-page PDF split across landscape A3 sheets with 8 mm overlap. Export is available only from the complete **All generations** view. The poster uses the family name as its heading, full profile names, recorded life dates, relationship lines and a legend. Portrait photos are omitted so image-origin restrictions do not corrupt exports.
 
 ## Hidden rollout switch
 
