@@ -722,8 +722,9 @@ async function api(request: Request, env: Env, url: URL): Promise<Response> {
     return json({data:{id:notificationRead[1],read:true}});
   }
 
-  const photoMatch=url.pathname.match(/^\/v1\/families\/([^/]+)\/people\/([^/]+)\/photo(\/content)?$/);
+  const photoMatch=url.pathname.match(/^\/v1\/families\/([^/]+)\/people\/([^/]+)\/photo(\/content|\/export-content)?$/);
   if(photoMatch){
+    if(photoMatch[3]==="/export-content"&&request.method!=="GET")return fail(404,"route_not_found","Route not found.");
     const directRole=await roleFor(env.DB,photoMatch[1],actorUserId);
     const readRole=request.method==="GET"
       ? (await effectiveFamilyReadAccess(env.DB,photoMatch[1],actorUserId)).role
