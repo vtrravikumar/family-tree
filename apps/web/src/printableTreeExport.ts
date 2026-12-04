@@ -46,12 +46,13 @@ export function makePrintableSvg(source: SVGSVGElement, people: PrintablePerson[
   const width = Math.max(contentWidth, 620, familyName.length * 11 + 84);
   const height = viewBox.height;
   const titleHeight = 72;
+  const legendHeight = 44;
   const horizontalOffset = (width - contentWidth) / 2;
 
   svg.setAttribute("xmlns", SVG_NS);
   svg.setAttribute("width", String(width));
-  svg.setAttribute("height", String(height + titleHeight));
-  svg.setAttribute("viewBox", `0 0 ${width} ${height + titleHeight}`);
+  svg.setAttribute("height", String(height + titleHeight + legendHeight));
+  svg.setAttribute("viewBox", `0 0 ${width} ${height + titleHeight + legendHeight}`);
   svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
   svg.setAttribute("font-family", "Georgia, 'Times New Roman', serif");
 
@@ -89,12 +90,6 @@ export function makePrintableSvg(source: SVGSVGElement, people: PrintablePerson[
   });
   svg.appendChild(content);
 
-  const background = document.createElementNS(SVG_NS, "rect");
-  background.setAttribute("width", String(width));
-  background.setAttribute("height", String(height + titleHeight));
-  background.setAttribute("fill", "#fffdf7");
-  svg.insertBefore(background, svg.firstChild);
-
   const heading = document.createElementNS(SVG_NS, "text");
   heading.setAttribute("x", "42");
   heading.setAttribute("y", "30");
@@ -114,26 +109,39 @@ export function makePrintableSvg(source: SVGSVGElement, people: PrintablePerson[
   svg.appendChild(subtitle);
 
   const legend = document.createElementNS(SVG_NS, "g");
-  legend.setAttribute("transform", `translate(${Math.max(42, width - 570)} 28)`);
+  const legendWidth = 310;
+  const legendBoxHeight = 30;
+  const legendX = Math.max(16, width - legendWidth - 16);
+  const legendY = height + titleHeight + 6;
+  legend.setAttribute("transform", `translate(${legendX} ${legendY})`);
+  const legendBox = document.createElementNS(SVG_NS, "rect");
+  legendBox.setAttribute("width", String(legendWidth));
+  legendBox.setAttribute("height", String(legendBoxHeight));
+  legendBox.setAttribute("rx", "8");
+  legendBox.setAttribute("fill", "none");
+  legendBox.setAttribute("stroke", "#a99863");
+  legendBox.setAttribute("stroke-opacity", ".7");
+  legend.appendChild(legendBox);
   const legendEntries = [
     { label: "Parent / child", color: "#a99863", dash: "" },
     { label: "Spouse / partner", color: "#c8a653", dash: "" },
     { label: "Sibling", color: "#9b9a70", dash: "4 4" },
   ];
+  const legendEntryOffsets = [12, 112, 222];
   legendEntries.forEach((entry, index) => {
-    const x = index * 178;
+    const x = legendEntryOffsets[index];
     const line = document.createElementNS(SVG_NS, "line");
     line.setAttribute("x1", String(x));
-    line.setAttribute("x2", String(x + 24));
-    line.setAttribute("y1", "0");
-    line.setAttribute("y2", "0");
+    line.setAttribute("x2", String(x + 16));
+    line.setAttribute("y1", "15");
+    line.setAttribute("y2", "15");
     line.setAttribute("stroke", entry.color);
     line.setAttribute("stroke-width", "3");
     if (entry.dash) line.setAttribute("stroke-dasharray", entry.dash);
     legend.appendChild(line);
     const text = document.createElementNS(SVG_NS, "text");
-    text.setAttribute("x", String(x + 31));
-    text.setAttribute("y", "4");
+    text.setAttribute("x", String(x + 21));
+    text.setAttribute("y", "18");
     text.setAttribute("font-size", "9");
     text.setAttribute("fill", "#566257");
     text.textContent = entry.label;
@@ -158,6 +166,15 @@ function downloadBlob(blob: Blob, filename: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function familyFilename(familyName: string, extension: string): string {
+  const safeName = familyName.trim().replace(/[<>:"/\\|?*\u0000-\u001f]/g, "").replace(/\s+/g, " ");
+  return `${safeName || "Family"}.${extension}`;
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
 export async function downloadPrintablePng(svg: SVGSVGElement): Promise<void> {
   const width = svg.viewBox.baseVal.width;
   const height = svg.viewBox.baseVal.height;
@@ -178,12 +195,11 @@ export async function downloadPrintablePng(svg: SVGSVGElement): Promise<void> {
     canvas.height = pixelHeight;
     const context = canvas.getContext("2d");
     if (!context) throw new Error("Your browser could not prepare the PNG image.");
-    context.fillStyle = "#fffdf7";
-    context.fillRect(0, 0, pixelWidth, pixelHeight);
     context.drawImage(image, 0, 0, pixelWidth, pixelHeight);
     const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/png"));
     if (!blob) throw new Error("Your browser could not create the PNG file.");
-    downloadBlob(blob, "family-tree-landscape-poster.png");
+    const familyName = svg.querySelector("[data-tree-print-title]")?.textContent?.trim() || "Family";
+    downloadBlob(blob, familyFilename(familyName, "png"));
   } finally {
     URL.revokeObjectURL(source);
   }
@@ -193,7 +209,7 @@ function openPrintDocument(title: string, styles: string, pages: string): Window
   const printWindow = window.open("", "_blank");
   if (!printWindow) throw new Error("Allow pop-ups for Vansvriksh to print the family tree.");
   printWindow.document.open();
-  printWindow.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>${styles}</style></head><body>${pages}<script>window.addEventListener("load",()=>window.setTimeout(()=>window.print(),350),{once:true});</script></body></html>`);
+  printWindow.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>${styles}</style></head><body>${pages}<script>window.addEventListener("load",()=>window.setTimeout(()=>window.print(),350),{once:true});</script></body></html>`);
   printWindow.document.close();
   printWindow.focus();
   return printWindow;
@@ -205,9 +221,9 @@ export function printPosterPdf(svg: SVGSVGElement, paperSize: PosterPaperSize): 
   poster.setAttribute("width", "100%");
   poster.setAttribute("height", "100%");
   const pages = `<main class="poster">${svgMarkup(poster)}</main>`;
-  const styles = `@page{size:${width}mm ${height}mm;margin:0}*{box-sizing:border-box}html,body{margin:0;width:${width}mm;height:${height}mm;background:#fff}body{font-family:Arial,sans-serif}.poster{width:${width}mm;height:${height}mm;display:flex;align-items:center;justify-content:center}.poster svg{display:block;width:100%;height:100%}@media screen{body{background:#e8e8e8}.poster{margin:12px auto;box-shadow:0 2px 12px #0003}.poster svg{background:#fff}}`;
+  const styles = `@page{size:${width}mm ${height}mm;margin:0}*{box-sizing:border-box}html,body{margin:0;width:${width}mm;height:${height}mm;background:transparent!important}body{font-family:Arial,sans-serif}.poster{width:${width}mm;height:${height}mm;display:flex;align-items:center;justify-content:center;background:transparent}.poster svg{display:block;width:100%;height:100%;background:transparent}@media screen{body{background:#e8e8e8}.poster{margin:12px auto;box-shadow:0 2px 12px #0003}}`;
   const familyName = svg.querySelector("[data-tree-print-title]")?.textContent?.trim() || "Family tree";
-  openPrintDocument(`${familyName} ${paperSize} poster`, styles, pages);
+  openPrintDocument(familyName, styles, pages);
 }
 
 export function printTiledA3Pdf(svg: SVGSVGElement): number {
@@ -237,8 +253,8 @@ export function printTiledA3Pdf(svg: SVGSVGElement): number {
       pages.push(`<section class="sheet">${svgMarkup(tile)}<span>Sheet ${row * columns + column + 1} of ${pageCount} · row ${row + 1}, column ${column + 1} · ${overlapMm} mm overlap</span></section>`);
     }
   }
-  const styles = `@page{size:A3 landscape;margin:10mm}*{box-sizing:border-box}html,body{margin:0;padding:0;font-family:Arial,sans-serif}.sheet{position:relative;width:${printableWidthMm}mm;height:277mm;page-break-after:always;break-after:page}.sheet:last-child{page-break-after:auto;break-after:auto}.sheet>svg{display:block;width:100%;height:${printableHeightMm}mm}.sheet span{position:absolute;right:2mm;bottom:1mm;padding:1mm 2mm;background:#fff;color:#334;font-size:8pt}@media screen{body{background:#ddd}.sheet{margin:10px auto;background:#fff;box-shadow:0 1px 8px #0003}}`;
+  const styles = `@page{size:A3 landscape;margin:10mm}*{box-sizing:border-box}html,body{margin:0;padding:0;background:transparent!important;font-family:Arial,sans-serif}.sheet{position:relative;width:${printableWidthMm}mm;height:277mm;page-break-after:always;break-after:page;background:transparent}.sheet:last-child{page-break-after:auto;break-after:auto}.sheet>svg{display:block;width:100%;height:${printableHeightMm}mm;background:transparent}.sheet span{position:absolute;right:2mm;bottom:1mm;padding:1mm 2mm;background:transparent;color:#334;font-size:8pt}@media screen{body{background:#ddd}.sheet{margin:10px auto;background:#fff;box-shadow:0 1px 8px #0003}}`;
   const familyName = svg.querySelector("[data-tree-print-title]")?.textContent?.trim() || "Family tree";
-  openPrintDocument(`${familyName} tiled A3 poster`, styles, pages.join(""));
+  openPrintDocument(familyName, styles, pages.join(""));
   return pageCount;
 }
