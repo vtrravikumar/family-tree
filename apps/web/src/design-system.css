@@ -2962,3 +2962,12 @@ details[open] > .heritage-section-heading .heritage-disclosure-mark {
   color: #f0c2b5 !important;
   background: rgba(130,63,52,.24) !important;
 }
+
+/* Keep the brief empty-tree state aligned with the dark family workspace. */
+.atlas-tree .tree-empty {
+  color: #c8cbb8 !important;
+  border: 1px solid rgba(190,174,125,.28) !important;
+  border-radius: 12px !important;
+  background: linear-gradient(110deg,#26372b 0%,#202f24 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.03) !important;
+}
