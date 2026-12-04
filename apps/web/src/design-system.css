@@ -2919,6 +2919,45 @@ details[open] > .heritage-section-heading .heritage-disclosure-mark {
   color: #e9e2cf !important;
   background: #202d22 !important;
 }
+.atlas-tree .tree-print-export {
+  color: #e9e2cf !important;
+  border: 1px solid rgba(190,174,125,.30) !important;
+  border-radius: 16px !important;
+  background: linear-gradient(120deg,#26372b,#202f24) !important;
+  box-shadow: 0 8px 28px rgba(0,0,0,.14) !important;
+}
+.atlas-tree .tree-print-export strong { color: #e4d5ad !important; }
+.atlas-tree .tree-print-export span,
+.atlas-tree .tree-print-actions label { color: #b5ad96 !important; }
+.atlas-tree .tree-print-actions select {
+  color-scheme: dark !important;
+  color: #e9e2cf !important;
+  border: 1px solid rgba(190,174,125,.38) !important;
+  border-radius: 11px !important;
+  background: #1b281e !important;
+}
+.atlas-tree .tree-print-actions select option {
+  color: #e9e2cf !important;
+  background: #1b281e !important;
+}
+.atlas-tree .tree-print-actions button {
+  border: 1px solid rgba(190,174,125,.38) !important;
+  border-radius: 11px !important;
+  background: #29382a !important;
+  color: #e9e2cf !important;
+  opacity: 1 !important;
+}
+.atlas-tree .tree-print-actions button:hover:not(:disabled) {
+  border-color: rgba(190,174,125,.68) !important;
+  background: #354832 !important;
+  color: #fff3d5 !important;
+}
+.atlas-tree .tree-print-actions button[aria-disabled="true"] {
+  border-color: rgba(190,174,125,.28) !important;
+  background: #242d23 !important;
+  color: #b5ad96 !important;
+}
+.atlas-tree .tree-print-message { color: #d5c89f !important; }
 .platform-shell .message.error {
   color: #f0c2b5 !important;
   background: rgba(130,63,52,.24) !important;
