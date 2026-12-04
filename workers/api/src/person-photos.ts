@@ -24,6 +24,67 @@ export interface PersonPhotoEnv {
   DB: D1Database;
   PERSON_PHOTOS?: R2Bucket;
 }
+
+function isApprovedGooglePhotoUrl(value: string): URL | null {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" || !/^lh\d+\.googleusercontent\.com$/i.test(url.hostname) || url.username || url.password || url.port) return null;
+    return url;
+  } catch {
+    return null;
+  }
+}
+
+async function readPhotoBody(response: Response): Promise<Uint8Array | null> {
+  const declaredSize = Number(response.headers.get("content-length") ?? 0);
+  if (declaredSize > MAX_PERSON_PHOTO_BYTES) return null;
+  if (!response.body) return null;
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_PERSON_PHOTO_BYTES) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return bytes;
+}
+
+async function linkedGooglePhoto(urlValue: string | null): Promise<Response> {
+  let url = urlValue ? isApprovedGooglePhotoUrl(urlValue) : null;
+  if (!url) return error(404, "photo_not_found", "This person has no available portrait.");
+  for (let redirects = 0; redirects <= 3; redirects++) {
+    const upstream = await fetch(url, { redirect: "manual", headers: { Accept: "image/jpeg,image/png,image/webp" } });
+    if (upstream.status >= 300 && upstream.status < 400) {
+      const location = upstream.headers.get("location");
+      if (!location || redirects === 3) return error(502, "photo_unavailable", "This profile photo is temporarily unavailable.");
+      const nextUrl = isApprovedGooglePhotoUrl(new URL(location, url).toString());
+      if (!nextUrl) return error(502, "photo_unavailable", "This profile photo is temporarily unavailable.");
+      url = nextUrl;
+      continue;
+    }
+    if (!upstream.ok) return error(404, "photo_not_found", "This person has no available portrait.");
+    const contentType = (upstream.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+    if (!(contentType in PHOTO_TYPES)) return error(415, "unsupported_photo_type", "This profile photo format is not supported.");
+    const bytes = await readPhotoBody(upstream);
+    if (!bytes) return error(413, "photo_too_large", "This profile photo is too large to include.");
+    return new Response(bytes, { headers: {
+      "content-type": contentType, "content-length": String(bytes.byteLength),
+      "cache-control": "private, no-store", "x-content-type-options": "nosniff",
+      "content-security-policy": "default-src 'none'; sandbox"
+    } });
+  }
+  return error(502, "photo_unavailable", "This profile photo is temporarily unavailable.");
+}
+
 export async function handlePersonPhoto(
   request: Request, env: PersonPhotoEnv, familyId: string, personId: string, actorUserId: string, role: string | null, canEditRelative=false
 ): Promise<Response> {
@@ -33,6 +94,19 @@ export async function handlePersonPhoto(
   if(!person)return error(404,"person_not_found","That person does not belong to this family.");
 
   const canMutate=role==="owner"||role==="admin"||role==="editor"||canEditRelative;
+  if(request.method==="GET" && new URL(request.url).pathname.endsWith("/photo/export-content")){
+    const media=await env.DB.prepare("SELECT object_key,content_type,byte_size FROM media WHERE family_id=? AND person_id=? AND media_type='person_portrait' LIMIT 1")
+      .bind(familyId,personId).first<{object_key:string;content_type:string;byte_size:number}>();
+    if(media){
+      if(!env.PERSON_PHOTOS)return error(503,"photo_storage_unavailable","Person photo storage is not configured.");
+      const object=await env.PERSON_PHOTOS.get(media.object_key);
+      if(!object)return error(404,"photo_not_found","This person portrait is unavailable.");
+      return new Response(object.body,{headers:{"content-type":media.content_type,"content-length":String(media.byte_size),"cache-control":"private, no-store","x-content-type-options":"nosniff","content-security-policy":"default-src 'none'; sandbox"}});
+    }
+    const linked=await env.DB.prepare("SELECT u.avatar_url FROM person_identity_links l JOIN users u ON u.id=l.user_id WHERE l.family_id=? AND l.person_id=? LIMIT 1")
+      .bind(familyId,personId).first<{avatar_url:string|null}>();
+    return linkedGooglePhoto(linked?.avatar_url??null);
+  }
   if(request.method==="GET" && /\/photo\/content$/.test(new URL(request.url).pathname)){
     if(!env.PERSON_PHOTOS)return error(503,"photo_storage_unavailable","Person photo storage is not configured.");
     const media=await env.DB.prepare("SELECT id,object_key,content_type,byte_size FROM media WHERE family_id=? AND person_id=? AND media_type='person_portrait' LIMIT 1")

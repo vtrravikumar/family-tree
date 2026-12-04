@@ -30,6 +30,7 @@ function replaceNameLabel(label: SVGTextElement, name: string) {
   const firstY = lines.length === 1 ? 75 : Math.max(59, 75 - (lines.length - 1) * lineHeight / 2);
   label.replaceChildren();
   label.setAttribute("font-size", String(fontSize));
+  label.setAttribute("fill", "#111111");
   lines.forEach((line, index) => {
     const span = document.createElementNS(SVG_NS, "tspan");
     span.setAttribute("x", "80");
@@ -39,7 +40,34 @@ function replaceNameLabel(label: SVGTextElement, name: string) {
   });
 }
 
-export function makePrintableSvg(source: SVGSVGElement, people: PrintablePerson[], generations: number, familyName: string): SVGSVGElement {
+async function embedPortrait(image: SVGImageElement): Promise<boolean> {
+  const exportUrl = image.getAttribute("data-tree-export-image");
+  if (!exportUrl) return false;
+  const response = await fetch(exportUrl, { credentials: "include", headers: { Accept: "image/jpeg,image/png,image/webp" } });
+  if (!response.ok) return false;
+  const blob = await response.blob();
+  if (blob.size === 0 || blob.size > 5 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(blob.type.split(";")[0].toLowerCase())) return false;
+  const bitmap = await createImageBitmap(blob);
+  try {
+    const scale = Math.min(1, 256 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext("2d");
+    if (!context) return false;
+    context.fillStyle = "#ffffff";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    image.setAttribute("href", canvas.toDataURL("image/jpeg", 0.88));
+    image.removeAttribute("crossorigin");
+    image.removeAttribute("data-tree-export-image");
+    return true;
+  } finally {
+    bitmap.close();
+  }
+}
+
+export async function makePrintableSvg(source: SVGSVGElement, people: PrintablePerson[], generations: number, familyName: string): Promise<SVGSVGElement> {
   const svg = source.cloneNode(true) as SVGSVGElement;
   const viewBox = source.viewBox.baseVal;
   const contentWidth = viewBox.width;
@@ -56,9 +84,24 @@ export function makePrintableSvg(source: SVGSVGElement, people: PrintablePerson[
   svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
   svg.setAttribute("font-family", "Georgia, 'Times New Roman', serif");
 
-  // Remote family and Google portraits may be blocked by browser canvas/PDF security.
-  // Keep the readable initials/symbols beneath them in the printable copy.
-  svg.querySelectorAll("image").forEach(image => image.remove());
+  // Fetch through the authorized API and embed small data URLs so PNG/PDF output
+  // is self-contained and cannot be tainted by cross-origin portrait hosts.
+  const portraitImages = [...svg.querySelectorAll<SVGImageElement>("image[data-tree-export-image]")];
+  let nextPortrait = 0;
+  let missingPortraits = 0;
+  const workers = Array.from({ length: Math.min(6, portraitImages.length) }, async () => {
+    while (nextPortrait < portraitImages.length) {
+      const image = portraitImages[nextPortrait++];
+      try {
+        if (!await embedPortrait(image)) { image.remove(); missingPortraits++; }
+      } catch {
+        image.remove();
+        missingPortraits++;
+      }
+    }
+  });
+  await Promise.all(workers);
+  if (missingPortraits) svg.setAttribute("data-tree-print-missing-portraits", String(missingPortraits));
   svg.querySelectorAll("[role=button]").forEach(node => {
     node.removeAttribute("role");
     node.removeAttribute("tabindex");
