@@ -35,6 +35,7 @@ function lifeDatesLabel(p:TreePerson){return formatLifeDates(p);}
 export default function FamilyTree({people,relationships,familyId,familyName,request,onNavigateFamily,onSelectPerson}:{people:TreePerson[];relationships:TreeRelationship[];familyId:string;familyName:string;request:RequestFn;onNavigateFamily:(familyId:string)=>void;onSelectPerson?:(personId:string|null)=>void}) {
   const [zoom,setZoom]=useState(100);
   const [fitPending,setFitPending]=useState(false);
+  const [fitFocusPending,setFitFocusPending]=useState(false);
   const [selected,setSelected]=useState<string|null>(null);
   const [mode,setMode]=useState<ViewMode>("generation");
   const [search,setSearch]=useState("");
@@ -239,6 +240,13 @@ export default function FamilyTree({people,relationships,familyId,familyName,req
     setFitPending(true);
     setZoom(Math.max(20,Math.min(150,Math.floor(scale))));
   };
+  // Selecting a person changes the rendered tree. Fit only after that focused
+  // layout has been calculated so the zoom is based on the focused branch.
+  useEffect(()=>{
+    if(!fitFocusPending||mode!=="focus")return;
+    fitTree();
+    setFitFocusPending(false);
+  },[fitFocusPending,mode,layout.width,layout.height]);
   // Apply the initial fit once the viewport has measurable dimensions.
   // Disconnect immediately so later zoom/scrollbar changes cannot overwrite
   // the user's manual zoom level.
@@ -259,7 +267,7 @@ export default function FamilyTree({people,relationships,familyId,familyName,req
     observer.observe(viewport);
     return ()=>{observer.disconnect();if(frame)cancelAnimationFrame(frame);};
   },[people.length]);
-  const choosePerson=(id:string)=>{if(selected===id){setSelected(null);setMode("generation");setSearch("");setZoom(100);onSelectPerson?.(null);return;}setSelected(id);setMode("focus");setSearch(people.find(p=>p.id===id)?.display_name??"");onSelectPerson?.(id);};
+  const choosePerson=(id:string)=>{if(selected===id){setSelected(null);setMode("generation");setSearch("");setZoom(100);onSelectPerson?.(null);return;}setSelected(id);setMode("focus");setFitFocusPending(true);setSearch(people.find(p=>p.id===id)?.display_name??"");onSelectPerson?.(id);};
   if(!people.length)return <div className="tree-empty">Add family members and connect their parent-child relationships to see the generations take shape.</div>;
   return <section className="tree-explorer">
     <div className="tree-toolbar"><div><p className="eyebrow">EXPLORE YOUR HERITAGE</p><h3>View family tree</h3><p className="tree-help">Explore generations, spouses and sibling connections. Select a person to focus a branch.</p></div>
