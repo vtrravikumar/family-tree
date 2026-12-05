@@ -71,9 +71,10 @@ export async function makePrintableSvg(source: SVGSVGElement, people: PrintableP
   const svg = source.cloneNode(true) as SVGSVGElement;
   const viewBox = source.viewBox.baseVal;
   const contentWidth = viewBox.width;
-  const width = Math.max(contentWidth, 620, familyName.length * 11 + 84);
+  const titleFontSize = 68;
+  const width = Math.max(contentWidth, 620, familyName.length * titleFontSize * 0.58 + 84);
   const height = viewBox.height;
-  const titleHeight = 72;
+  const titleHeight = 120;
   const legendHeight = 44;
   const horizontalOffset = (width - contentWidth) / 2;
 
@@ -135,17 +136,17 @@ export async function makePrintableSvg(source: SVGSVGElement, people: PrintableP
 
   const heading = document.createElementNS(SVG_NS, "text");
   heading.setAttribute("x", "42");
-  heading.setAttribute("y", "30");
-  heading.setAttribute("font-size", "20");
+  heading.setAttribute("y", "76");
+  heading.setAttribute("font-size", String(titleFontSize));
   heading.setAttribute("font-weight", "700");
-  heading.setAttribute("fill", "#24372b");
+  heading.setAttribute("fill", "#111111");
   heading.setAttribute("data-tree-print-title", "true");
   heading.textContent = familyName;
   svg.appendChild(heading);
 
   const subtitle = document.createElementNS(SVG_NS, "text");
   subtitle.setAttribute("x", "42");
-  subtitle.setAttribute("y", "49");
+  subtitle.setAttribute("y", "101");
   subtitle.setAttribute("font-size", "10");
   subtitle.setAttribute("fill", "#5c685d");
   subtitle.textContent = `${people.length} profiles · ${generations} generations · landscape poster`;
