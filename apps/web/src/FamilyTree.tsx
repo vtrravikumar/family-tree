@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { formatLifeDates } from "./lifeDates";
+import { sortPeopleByName } from "./peopleOrdering";
 import { downloadPrintablePng, makePrintableSvg, printPosterPdf, printTiledA3Pdf, type PosterPaperSize } from "./printableTreeExport";
 
 type TreePerson = { id:string; display_name:string; gender?:string; life_status:string; birth_date_kind:string; birth_exact_date:string|null; birth_year:number|null; birth_range_start_year:number|null; birth_range_end_year:number|null; birth_original_text:string|null; death_date_kind:string; death_exact_date:string|null; death_year:number|null; death_range_start_year:number|null; death_range_end_year:number|null; death_original_text:string|null; family_photo_url?:string|null; google_photo_url?:string|null };
@@ -43,7 +44,7 @@ export default function FamilyTree({people,relationships,familyId,familyName,req
   useEffect(()=>{let active=true;request("/v1/families/"+familyId+"/bridges").then(result=>{if(active)setFamilyBridges((result as {data:FamilyBridge[]}).data??[]);}).catch(()=>{if(active)setFamilyBridges([]);});return()=>{active=false;};},[familyId,request]);
   const viewportRef=useRef<HTMLDivElement|null>(null);
   const treeSvgRef=useRef<SVGSVGElement|null>(null);
-  const matches=people.filter(p=>search.trim()&&p.display_name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())).slice(0,6);
+  const matches=sortPeopleByName(people.filter(p=>search.trim()&&p.display_name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()))).slice(0,6);
   const layout=useMemo(()=>{
     const parents=relationships.filter(r=>parentTypes.includes(r.relationship_type));
     const spouses=relationships.filter(r=>["spouse","partner"].includes(r.relationship_type));
@@ -258,10 +259,10 @@ export default function FamilyTree({people,relationships,familyId,familyName,req
     observer.observe(viewport);
     return ()=>{observer.disconnect();if(frame)cancelAnimationFrame(frame);};
   },[people.length]);
-  const choosePerson=(id:string)=>{if(selected===id){setSelected(null);setMode("generation");setSearch("");setZoom(100);onSelectPerson?.(null);return;}setSelected(id);setSearch(people.find(p=>p.id===id)?.display_name??"");onSelectPerson?.(id);};
+  const choosePerson=(id:string)=>{if(selected===id){setSelected(null);setMode("generation");setSearch("");setZoom(100);onSelectPerson?.(null);return;}setSelected(id);setMode("focus");setSearch(people.find(p=>p.id===id)?.display_name??"");onSelectPerson?.(id);};
   if(!people.length)return <div className="tree-empty">Add family members and connect their parent-child relationships to see the generations take shape.</div>;
   return <section className="tree-explorer">
-    <div className="tree-toolbar"><div><p className="eyebrow">EXPLORE YOUR HERITAGE</p><h3>Family tree</h3><p className="tree-help">Explore generations, spouses and sibling connections. Select a person to focus a branch.</p></div>
+    <div className="tree-toolbar"><div><p className="eyebrow">EXPLORE YOUR HERITAGE</p><h3>View family tree</h3><p className="tree-help">Explore generations, spouses and sibling connections. Select a person to focus a branch.</p></div>
       <div className="tree-controls"><button className="button-secondary" onClick={()=>{setMode("generation");setSelected(null);setSearch("");setZoom(100);onSelectPerson?.(null);}}>Reset view</button><button className="button-secondary" onClick={fitTree}>Fit</button><button className="button-secondary" aria-label="Zoom out" onClick={()=>setZoom(v=>Math.max(60,v-10))}>−</button><span aria-live="polite">{zoom}%</span><button className="button-secondary" aria-label="Zoom in" onClick={()=>setZoom(v=>Math.min(150,v+10))}>+</button></div>
     </div>
     <div className="tree-view-options"><div className="tree-modes"><button className={mode==="generation"?"tree-mode active":"tree-mode"} onClick={()=>{setMode("generation");setZoom(100);}}>All generations</button>{selected&&<>{(["focus","ancestors","descendants"] as ViewMode[]).map(v=><button key={v} className={mode===v?"tree-mode active":"tree-mode"} onClick={()=>{setMode(v);setZoom(100);}}>{v==="focus"?"Focus":v==="ancestors"?"Ancestors":"Descendants"}</button>)}<button className="tree-mode tree-clear-focus" onClick={()=>{setSelected(null);setMode("generation");setSearch("");setZoom(100);onSelectPerson?.(null);}} aria-label="Clear focused person">Clear focus</button></>}</div>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { sortPeopleByName } from "./peopleOrdering";
 
 type Family = { id: string; name: string; role: string; is_sample?: number; accessSource?: "direct" | "bridge" };
 type Person = { id: string; display_name: string };
@@ -69,6 +70,8 @@ export default function FamilyBridges({ familyId, role, accessSource = "direct",
   }, [destinationFamilyId, request]);
 
   const currentFamily = families.find(family => family.id === familyId);
+  const peopleByName = sortPeopleByName(people);
+  const destinationPeopleByName = sortPeopleByName(destinationPeople);
   const directFamilies = families.filter(family => family.id !== familyId && family.accessSource !== "bridge" && !family.is_sample);
   const canManage = role === "owner" && accessSource !== "bridge";
   const eligibleDirectFamilyCount = families.filter(family => family.accessSource !== "bridge" && !family.is_sample).length;
@@ -102,12 +105,12 @@ export default function FamilyBridges({ familyId, role, accessSource = "direct",
         {directFamilies.map(family => <option key={family.id} value={family.id}>{family.name} · {family.role}</option>)}
       </select>
       <div className="form-grid two">
-        <div><label>Anchor person in this family</label><select required value={anchorPersonId} onChange={event => setAnchorPersonId(event.target.value)}><option value="">Choose person</option>{people.map(person => <option key={person.id} value={person.id}>{person.display_name}</option>)}</select></div>
-        <div><label>Marriage connector in this family</label><select required value={connectorPersonId} onChange={event => setConnectorPersonId(event.target.value)}><option value="">Choose person</option>{people.map(person => <option key={person.id} value={person.id}>{person.display_name}</option>)}</select></div>
+        <div><label>Anchor person in this family</label><select required value={anchorPersonId} onChange={event => setAnchorPersonId(event.target.value)}><option value="">Choose person</option>{peopleByName.map(person => <option key={person.id} value={person.id}>{person.display_name}</option>)}</select></div>
+        <div><label>Marriage connector in this family</label><select required value={connectorPersonId} onChange={event => setConnectorPersonId(event.target.value)}><option value="">Choose person</option>{peopleByName.map(person => <option key={person.id} value={person.id}>{person.display_name}</option>)}</select></div>
       </div>
       <div className="form-grid two">
-        <div><label>Anchor person in destination family</label><select required disabled={!destinationFamilyId || loadingDestination} value={destinationAnchorPersonId} onChange={event => setDestinationAnchorPersonId(event.target.value)}><option value="">Choose person</option>{destinationPeople.map(person => <option key={person.id} value={person.id}>{person.display_name}</option>)}</select></div>
-        <div><label>Marriage connector in destination family</label><select required disabled={!destinationFamilyId || loadingDestination} value={destinationConnectorPersonId} onChange={event => setDestinationConnectorPersonId(event.target.value)}><option value="">Choose person</option>{destinationPeople.map(person => <option key={person.id} value={person.id}>{person.display_name}</option>)}</select></div>
+        <div><label>Anchor person in destination family</label><select required disabled={!destinationFamilyId || loadingDestination} value={destinationAnchorPersonId} onChange={event => setDestinationAnchorPersonId(event.target.value)}><option value="">Choose person</option>{destinationPeopleByName.map(person => <option key={person.id} value={person.id}>{person.display_name}</option>)}</select></div>
+        <div><label>Marriage connector in destination family</label><select required disabled={!destinationFamilyId || loadingDestination} value={destinationConnectorPersonId} onChange={event => setDestinationConnectorPersonId(event.target.value)}><option value="">Choose person</option>{destinationPeopleByName.map(person => <option key={person.id} value={person.id}>{person.display_name}</option>)}</select></div>
       </div>
       <button type="submit" disabled={!destinationFamilyId || !anchorPersonId || !connectorPersonId || !destinationAnchorPersonId || !destinationConnectorPersonId}>Send connection request</button>
     </form>}
