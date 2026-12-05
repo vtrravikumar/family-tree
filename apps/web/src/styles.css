@@ -335,10 +335,10 @@
 
 /* Keep in-page workspace navigation targets clear of the persistent header. */
 html{scroll-behavior:smooth;scroll-padding-top:150px}
-#overview,#family-tree,#people,#members,#settings{scroll-margin-top:150px}
+#overview,#family-tree,#people,#members,#grow-your-tree{scroll-margin-top:150px}
 @media(max-width:700px){
   html{scroll-padding-top:118px}
-  #overview,#family-tree,#people,#members,#settings{scroll-margin-top:118px}
+  #overview,#family-tree,#people,#members,#grow-your-tree{scroll-margin-top:118px}
 }
 
 
